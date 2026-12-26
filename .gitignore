@@ -136,3 +136,19 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# --- Inkleap ---
+/.logs/
+*.keystore
+*.jks
+keystore.properties
+*-signing.env
+/.vscode/
+/.claude/
+/.artifacts/
+/.idea/
+
+# Written at build time from INKLEAP_ADMOB_* env vars; ad network IDs stay out of the repo
+/Assets/Resources/AdUnitIds.json*
+/Assets/GoogleMobileAds/
+/Assets/GoogleMobileAds.meta
