@@ -1,0 +1,19 @@
+{
+    "name": "Inkleap.Game",
+    "rootNamespace": "Inkleap.Game",
+    "references": [
+        "Inkleap.Core",
+        "Inkleap.Ads",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

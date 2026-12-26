@@ -1,0 +1,24 @@
+{
+    "name": "Inkleap.Editor",
+    "rootNamespace": "Inkleap.Editor",
+    "references": [
+        "Inkleap.Core",
+        "Inkleap.Ads",
+        "Inkleap.Game",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
