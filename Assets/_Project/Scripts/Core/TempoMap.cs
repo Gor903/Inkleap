@@ -11,6 +11,9 @@ namespace Inkleap.Core
         readonly double[] _beats;
         readonly double[] _bpms;
         readonly double[] _seconds;
+        readonly (double Beat, double Bpm)[] _changes;
+
+        public IReadOnlyList<(double Beat, double Bpm)> Changes => _changes;
 
         public TempoMap(IReadOnlyList<(double Beat, double Bpm)> changes)
         {
@@ -20,6 +23,7 @@ namespace Inkleap.Core
             _beats = new double[n];
             _bpms = new double[n];
             _seconds = new double[n];
+            _changes = new (double, double)[n];
             for (int i = 0; i < n; i++)
             {
                 if (changes[i].Bpm <= 0)
@@ -28,6 +32,7 @@ namespace Inkleap.Core
                     throw new ArgumentException("Tempo changes must be in beat order.", nameof(changes));
                 _beats[i] = changes[i].Beat;
                 _bpms[i] = changes[i].Bpm;
+                _changes[i] = changes[i];
                 if (i > 0)
                     _seconds[i] = _seconds[i - 1] + (_beats[i] - _beats[i - 1]) * SecondsPerMinute / _bpms[i - 1];
             }
