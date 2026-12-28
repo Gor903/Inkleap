@@ -19,9 +19,17 @@ namespace Inkleap.Tests.PlayMode
         public int RewardedShows, InterstitialShows;
         public bool BannerVisible { get; private set; }
 
+        public event Action ReadinessChanged
+        {
+            add { }
+            remove { }
+        }
+
         public void Init() { }
         public bool IsRewardedReady => RewardedReady;
         public bool IsInterstitialReady => true;
+        public bool PrivacyOptionsRequired => false;
+        public void ShowPrivacyOptions() { }
 
         public void ShowRewarded(Action<bool> onDone)
         {

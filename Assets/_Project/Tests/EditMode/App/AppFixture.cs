@@ -23,10 +23,18 @@ namespace Inkleap.Tests.App
         public Action<bool> PendingRewarded;
         public int RewardedShows, InterstitialShows, BannerShows, BannerHides;
         public bool BannerVisible { get; private set; }
+        public bool PrivacyRequired;
+        public int PrivacyShows;
+
+        public event Action ReadinessChanged;
 
         public void Init() { }
         public bool IsRewardedReady => RewardedReady;
         public bool IsInterstitialReady => InterstitialReady;
+        public bool PrivacyOptionsRequired => PrivacyRequired;
+        public void ShowPrivacyOptions() => PrivacyShows++;
+
+        public void RaiseReadinessChanged() => ReadinessChanged?.Invoke();
 
         public void ShowRewarded(Action<bool> onDone)
         {

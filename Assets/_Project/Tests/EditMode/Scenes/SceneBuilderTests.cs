@@ -107,7 +107,7 @@ namespace Inkleap.Tests.Scenes
         [Test]
         public void Orientation_IsLandscapeOnly()
         {
-            Assert.AreEqual(UIOrientation.AutoRotation, PlayerSettings.defaultInterfaceOrientation);
+            Assert.AreEqual(UIOrientation.LandscapeLeft, PlayerSettings.defaultInterfaceOrientation);
             Assert.IsFalse(PlayerSettings.allowedAutorotateToPortrait);
             Assert.IsFalse(PlayerSettings.allowedAutorotateToPortraitUpsideDown);
             Assert.IsTrue(PlayerSettings.allowedAutorotateToLandscapeLeft);

@@ -50,14 +50,10 @@ namespace Inkleap.Editor
             AssetDatabase.SaveAssets();
         }
 
-        // Both landscapes, so the phone can be held either way round, never portrait.
+        // The release settings own the orientation, so a scene rebuild never undoes them.
         static void LockLandscape()
         {
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToPortrait = false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            ReleaseTool.ApplyOrientation();
             // The setters change the loaded settings only; marking them dirty is what gets them written by SaveAssets.
             EditorUtility.SetDirty(AssetDatabase.LoadAllAssetsAtPath(PlayerSettingsPath)[0]);
         }
