@@ -440,6 +440,7 @@ namespace Inkleap.Editor
             Decor(best, "best_marker", false);
             var percent = Label("Percent", Place("Percent", screen, L.Hud.Percent), _fonts.SansBold, L.Hud.PercentSize, Palette.Ink, "");
             var tryLabel = Label("Try", Place("Try", screen, L.Hud.Try), _fonts.Sans, L.Hud.TrySize, Palette.Ink2, "");
+            tryLabel.alignment = TextAnchor.MiddleLeft;
             var blossoms = new Object[LevelBuilder.BlossomsPerLevel];
             for (int i = 0; i < blossoms.Length; i++)
                 blossoms[i] = Decor(Place("Blossom" + i, screen, L.Hud.Blossom.Offset(i * L.Hud.BlossomStep, 0)), "blossom_empty", true);

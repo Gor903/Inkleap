@@ -71,9 +71,9 @@ namespace Inkleap.Game
             if (Blinking) _body.SetSprite(_blink, _blinkTint);
             else _body.SetSprite(_open, _openTint);
 
-            // Squash keeps the feet on the floor, so the centre moves with the height.
-            float w = ViewLayout.PipSize * sx, h = ViewLayout.PipSize * sy;
-            Centre = new Vector2(x, y + h / 2f);
+            // Squash keeps the feet (the sprite's pivot) on the floor, so the centre moves with the height.
+            float w = ViewLayout.PipBand * sx, h = ViewLayout.PipBand * sy;
+            Centre = new Vector2(x, y + (0.5f - _body.Pivot.y) * h);
             Scale = new Vector2(sx, sy);
             _body.Place(Centre, new Vector2(w, h));
         }

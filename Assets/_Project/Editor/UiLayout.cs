@@ -91,7 +91,8 @@ namespace Inkleap.Editor
             public static readonly Vector2 BestMarker = new Vector2(4, 30);
             public static readonly Box Percent = new Box(780, 83, 140, 36);
             public const int PercentSize = 24;
-            public static readonly Box Try = new Box(1160, 50, 110, 30);
+            // Left-aligned from x 1110 as in the mockup, so a longer count grows rightward.
+            public static readonly Box Try = new Box(1165, 50, 110, 30);
             public const int TrySize = 18;
             public static readonly Box Blossom = new Box(1432, 52, 40, 40);
             public const float BlossomStep = 44f;

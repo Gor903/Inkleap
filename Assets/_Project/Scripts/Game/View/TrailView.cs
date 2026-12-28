@@ -10,7 +10,8 @@ namespace Inkleap.Game
         Vector2[] _points;
         int _head;
         int _count;
-        double _nextSample;
+        Vector2 _last;
+        bool _sampled;
         Color _tint = Palette.Ink3;
 
         public int Count => _count;
@@ -36,19 +37,21 @@ namespace Inkleap.Game
         {
             _head = 0;
             _count = 0;
-            _nextSample = double.NegativeInfinity;
+            _sampled = false;
             if (_dots == null) return;
             for (int i = 0; i < _dots.Length; i++) _dots[i].Show(false);
         }
 
         public void Sync(RunController run)
         {
-            if (run.State == RunState.Running && run.RenderX >= _nextSample)
+            var now = new Vector2((float)run.RenderX, (float)run.RenderY + ViewLayout.TrailLift);
+            if (run.State == RunState.Running && (!_sampled || ViewMath.TrailSampleDue(_last, now, _ctx.View.trailSpacing)))
             {
-                _points[_head] = new Vector2((float)run.RenderX, (float)run.RenderY + ViewLayout.TrailLift);
+                _points[_head] = now;
                 _head = (_head + 1) % _points.Length;
                 if (_count < _points.Length) _count++;
-                _nextSample = run.RenderX + _ctx.View.trailSpacing;
+                _last = now;
+                _sampled = true;
             }
             int n = _points.Length;
             for (int i = 0; i < n; i++)

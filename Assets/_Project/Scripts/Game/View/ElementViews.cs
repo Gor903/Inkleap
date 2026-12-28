@@ -146,8 +146,8 @@ namespace Inkleap.Game
         {
             float a = (float)e.X, b = (float)(e.X + e.A), w = ViewLayout.GapEdgeWidth;
             _wash.Place(a, -ViewLayout.GapDepth, b, 0f);
-            _left.Place(a - w / 2f, -ViewLayout.GapDepth, a + w / 2f, 0f);
-            _right.Place(b - w / 2f, -ViewLayout.GapDepth, b + w / 2f, 0f);
+            _left.Place(a - w / 2f, -ViewLayout.GapEdgeDepth, a + w / 2f, 0f);
+            _right.Place(b - w / 2f, -ViewLayout.GapEdgeDepth, b + w / 2f, 0f);
         }
     }
 
@@ -228,7 +228,7 @@ namespace Inkleap.Game
 
         public PlankView(ViewContext ctx) : base(ctx, "plank")
         {
-            _plank = new SpritePart(ctx, T, SpriteKeys.PlankSolid, ViewLayout.OrderElement);
+            _plank = new SpritePart(ctx, T, SpriteKeys.PlankSolid, ViewLayout.OrderElement, SpritePart.Tiling.Sliced);
             _whole = Lookup(ctx, SpriteKeys.PlankSolid, out _wholeTint);
             _cracked = Lookup(ctx, SpriteKeys.PlankCrack, out _crackedTint);
         }
@@ -376,7 +376,7 @@ namespace Inkleap.Game
 
         public FogView(ViewContext ctx) : base(ctx, "fog")
         {
-            _fog = new SpritePart(ctx, T, SpriteKeys.Fog, ViewLayout.OrderFog);
+            _fog = new SpritePart(ctx, T, SpriteKeys.Fog, ViewLayout.OrderFog, SpritePart.Tiling.Sliced);
         }
 
         public int RippleCapacity => _rippleX.Length;
@@ -426,14 +426,10 @@ namespace Inkleap.Game
             var v = Ctx.View;
             double ph = beat * v.rippleRate;
             float phase = (float)(ph - Math.Floor(ph));
-            for (int i = 0; i < _ripples; i++)
-                for (int k = 0; k < ViewLayout.RippleRings; k++)
-                {
-                    float r = ViewLayout.RippleBase + ViewLayout.RippleStep * k + v.rippleGrow * phase;
-                    var ring = _rings[i * ViewLayout.RippleRings + k];
-                    ring.Place(new Vector2(_rippleX[i], 0f), new Vector2(2f * r, 2f * r * ViewLayout.RippleSquash));
-                    ring.Alpha(1f - (float)k / ViewLayout.RippleRings);
-                }
+            float grow = 1f + v.rippleGrow * phase / ViewLayout.RippleReach;
+            var size = new Vector2(ViewLayout.RippleWidth * grow, ViewLayout.RippleTall * grow);
+            for (int i = 0; i < _ripples * ViewLayout.RippleRings; i++)
+                _rings[i].Place(new Vector2(_rippleX[i / ViewLayout.RippleRings], 0f), size);
         }
     }
 

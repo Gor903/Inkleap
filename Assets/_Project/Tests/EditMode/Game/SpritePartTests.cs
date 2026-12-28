@@ -25,6 +25,7 @@ namespace Inkleap.Tests.Game
             strip = Sprite.Create(texture, new Rect(0, 0, 8, 2), new Vector2(0.5f, 0f), 2, 0, SpriteMeshType.FullRect);
             sprites.Set(SpriteKeys.MountainsNear, strip);
             sprites.Set(SpriteKeys.StampRope, strip);
+            sprites.Set(SpriteKeys.Fog, strip);
             host = new GameObject("host");
             ctx = new ViewContext(sprites, null, config, host.transform);
         }
@@ -73,6 +74,19 @@ namespace Inkleap.Tests.Game
             Assert.AreEqual(2f, drawn.width, Tolerance);
             Assert.AreEqual(10f, drawn.height, Tolerance);
             Assert.AreEqual(0f, drawn.yMin, Tolerance);
+        }
+
+        [Test]
+        public void Sliced_DrawsAtTheRequestedSizeUnscaledSoTheBorderKeepsItsWidth()
+        {
+            var part = new SpritePart(ctx, host.transform, SpriteKeys.Fog, 0, SpritePart.Tiling.Sliced);
+            part.Place(0f, -1f, 7f, 5f);
+            Assert.AreEqual(SpriteDrawMode.Sliced, part.Renderer.drawMode);
+            Assert.AreEqual(Vector3.one, part.Transform.localScale);
+            Assert.AreEqual(new Vector2(7f, 6f), part.Renderer.size);
+            Rect drawn = Drawn(part);
+            Assert.AreEqual(0f, drawn.xMin, Tolerance);
+            Assert.AreEqual(-1f, drawn.yMin, Tolerance);
         }
     }
 }

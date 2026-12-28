@@ -154,6 +154,9 @@ namespace Inkleap.Game
             }
         }
 
+        // By distance, not x alone, so a bounce straight up leaves dots as the concept trail does.
+        public static bool TrailSampleDue(UnityEngine.Vector2 last, UnityEngine.Vector2 now, float spacing) => (now - last).sqrMagnitude >= spacing * spacing;
+
         // Concept ink.trail: Pip red at the head mixing into the trail's own ink toward the tail, alpha falling with age.
         public static UnityEngine.Color TrailColour(UnityEngine.Color tint, float age)
         {

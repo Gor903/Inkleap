@@ -41,6 +41,15 @@ namespace Inkleap.Tests.Game
         }
 
         [Test]
+        public void TrailSamples_ByDistanceTravelled_SoAStraightBounceUpStillLeavesDots()
+        {
+            const float spacing = 0.125f;
+            Assert.IsTrue(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0f, 0.2f), spacing), "straight up");
+            Assert.IsTrue(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0.13f, 0f), spacing), "along the ground");
+            Assert.IsFalse(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0.05f, 0.05f), spacing), "too close");
+        }
+
+        [Test]
         public void TrailDotArt_IsWhite_SoTheColourIsNotDarkenedByTheTint()
         {
             var sprites = AssetDatabase.LoadAssetAtPath<SpriteLibrary>("Assets/_Project/Config/SpriteLibrary.asset");

@@ -27,8 +27,8 @@ namespace Inkleap.Game
     // One SpriteRenderer on its own child, placed and sized in beats whatever the source sprite's pixel size and pivot.
     public sealed class SpritePart
     {
-        // Which way the sprite repeats; a strip tiled one way is scaled to fill the other, so it is one tile across it.
-        public enum Tiling { None, X, Y, XY }
+        // Which way the sprite repeats; a strip tiled one way is scaled to fill the other, so it is one tile across it. Sliced keeps the sprite's border at its drawn size.
+        public enum Tiling { None, X, Y, XY, Sliced }
 
         public readonly Transform Transform;
         public readonly SpriteRenderer Renderer;
@@ -41,6 +41,7 @@ namespace Inkleap.Game
         bool _shown = true;
 
         public Color Tint => _tint;
+        public Vector2 Pivot => _pivot;
 
         public SpritePart(ViewContext ctx, Transform parent, string key, int order, Tiling tiling = Tiling.None)
         {
@@ -51,7 +52,8 @@ namespace Inkleap.Game
             if (ctx.Material != null) Renderer.sharedMaterial = ctx.Material;
             Renderer.sortingOrder = order;
             _tiling = tiling;
-            if (tiling != Tiling.None)
+            if (tiling == Tiling.Sliced) Renderer.drawMode = SpriteDrawMode.Sliced;
+            else if (tiling != Tiling.None)
             {
                 Renderer.drawMode = SpriteDrawMode.Tiled;
                 Renderer.tileMode = SpriteTileMode.Continuous;
@@ -82,7 +84,7 @@ namespace Inkleap.Game
         {
             Vector2 offset = new Vector2((0.5f - _pivot.x) * size.x, (0.5f - _pivot.y) * size.y);
             Transform.localPosition = centre - offset;
-            if (_tiling == Tiling.XY)
+            if (_tiling == Tiling.XY || _tiling == Tiling.Sliced)
             {
                 Renderer.size = size;
                 Transform.localScale = Vector3.one;

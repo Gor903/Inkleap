@@ -102,7 +102,7 @@ namespace Inkleap.Game
             _blotAge = 0f;
             _hasBlot = true;
             _blot.Show(true);
-            _blot.Place(at, new Vector2(ViewLayout.SplatSize, ViewLayout.SplatSize));
+            _blot.Place(at, new Vector2(ViewLayout.SplatWidth, ViewLayout.SplatHeight));
         }
 
         public void Shake() => _shakeLeft = _ctx.View.shakeSeconds;
