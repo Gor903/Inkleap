@@ -21,6 +21,12 @@ MEM_MAX="${MEM_MAX:-5G}"
 CPU_QUOTA="${CPU_QUOTA:-400%}"
 MIN_AVAIL_MB="${MIN_AVAIL_MB:-1536}"
 
+# Local batch runs stay silent (unreachable PulseAudio, null ALSA); CI and INKLEAP_SOUND=1 keep real audio.
+SILENT_ALSA="$LOG_DIR/silent-alsa.conf"
+printf 'pcm.!default { type null }\n' > "$SILENT_ALSA"
+MUTE_ENV=(PULSE_SERVER=unix:/nonexistent ALSA_CONFIG_PATH="$SILENT_ALSA")
+{ [ "${INKLEAP_SOUND:-0}" = 1 ] || [ -n "${CI:-}" ]; } && MUTE_ENV=(INKLEAP_SOUND=1)
+
 say()  { printf '  %s\n' "$*"; }
 fail() { printf '  FAIL  %s\n' "$*" >&2; }
 
@@ -75,7 +81,7 @@ run_unity() {
   fi
 
   say "unity: $log_name (log: ${log_file#$PROJECT_ROOT/})"
-  "${scope[@]}" "$UNITY_BIN" -batchmode -projectPath "$PROJECT_ROOT" \
+  "${scope[@]}" env "${MUTE_ENV[@]}" "$UNITY_BIN" -batchmode -projectPath "$PROJECT_ROOT" \
       -logFile "$log_file" "$@" &
   local pid=$!
 
