@@ -1,8 +1,10 @@
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Text;
 using Inkleap.Editor;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Inkleap.Tests.Release
 {
@@ -27,16 +29,21 @@ namespace Inkleap.Tests.Release
         [TearDown]
         public void TearDown() { if (File.Exists(_path)) File.Delete(_path); }
 
-        void Write(params (string name, string content)[] entries)
+        void Write(params (string name, string content)[] entries) =>
+            WriteBytes(entries.Select(e => (e.name, Encoding.UTF8.GetBytes(e.content))).ToArray());
+
+        void WriteBytes(params (string name, byte[] bytes)[] entries)
         {
             using (var zip = ZipFile.Open(_path, ZipArchiveMode.Create))
-                foreach (var (name, content) in entries)
+                foreach (var (name, bytes) in entries)
                     using (var stream = zip.CreateEntry(name).Open())
-                    {
-                        byte[] bytes = Encoding.UTF8.GetBytes(content);
                         stream.Write(bytes, 0, bytes.Length);
-                    }
         }
+
+        static byte[] RealManifest() => File.ReadAllBytes(
+            Path.Combine(Application.dataPath, "_Project", "Tests", "EditMode", "Fixtures", "bundle-manifest.pb"));
+
+        static byte[] Latin1(string text) => Encoding.GetEncoding("ISO-8859-1").GetBytes(text);
 
         string Problems() => string.Join("\n", AabCheck.Problems(_path));
 
@@ -104,6 +111,31 @@ namespace Inkleap.Tests.Release
             Write((ManifestEntry, merged), (DexEntry, FullDex));
 
             Assert.IsEmpty(AabCheck.Problems(_path));
+        }
+
+        [Test]
+        public void RealBundleManifest_NoProblems()
+        {
+            WriteBytes((ManifestEntry, RealManifest()), (DexEntry, Latin1(FullDex)));
+
+            Assert.IsEmpty(AabCheck.Problems(_path));
+        }
+
+        [Test]
+        public void RealBundleManifest_WithExtraUsesPermission_Reported()
+        {
+            byte[] manifest = RealManifest().Concat(Latin1("android.permission.CAMERA")).ToArray();
+            WriteBytes((ManifestEntry, manifest), (DexEntry, Latin1(FullDex)));
+
+            Assert.That(Problems(), Does.Contain("android.permission.CAMERA"));
+        }
+
+        [Test]
+        public void TypedForegroundServicePermission_Reported()
+        {
+            Write((ManifestEntry, LiveManifest + " android.permission.FOREGROUND_SERVICE_CAMERA"), (DexEntry, FullDex));
+
+            Assert.That(Problems(), Does.Contain("FOREGROUND_SERVICE_CAMERA"));
         }
     }
 }

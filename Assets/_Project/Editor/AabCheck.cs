@@ -29,7 +29,7 @@ namespace Inkleap.Editor
             "Lcom/google/unity/ads/"
         };
 
-        // Strings sit raw in the protobuf manifest; a name may be followed by a stray byte, so matching is by allowed prefix.
+        // Strings sit raw in the protobuf manifest; a name may be followed by one stray protobuf tag byte, never an underscore.
         static readonly Regex PermissionName = new Regex(@"(?:android|com\.google\.android\.gms)\.permission\.[A-Z0-9_]+");
 
         public static List<string> Problems(string aabPath)
@@ -74,10 +74,13 @@ namespace Inkleap.Editor
             var allowed = ReleaseSettings.Permissions.Concat(ReleaseSettings.SdkMergedPermissions).ToList();
             return PermissionName.Matches(manifest).Cast<Match>()
                 .Select(m => m.Value)
-                .Where(name => !allowed.Any(a => name.StartsWith(a)))
+                .Where(name => !allowed.Any(a => IsAllowed(name, a)))
                 .Distinct()
                 .Select(name => $"Bundle manifest declares {name}, which the game does not use.");
         }
+
+        static bool IsAllowed(string name, string allowed) =>
+            name == allowed || (name.Length == allowed.Length + 1 && name.StartsWith(allowed) && name[name.Length - 1] != '_');
 
         // Latin1 maps every byte to one char, so ASCII markers survive in binary data.
         static string Read(ZipArchiveEntry entry)

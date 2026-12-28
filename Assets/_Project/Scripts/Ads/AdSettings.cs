@@ -32,12 +32,18 @@ namespace Inkleap.Ads
 
         public static string AppIdFrom(Func<string, string> env, AdIds ids) => Read(env, ids.AppIdVar) ?? ids.TestAppId;
 
+        const string PublisherPrefix = "ca-app-pub-";
+        const string GoogleTestPublisher = "ca-app-pub-3940256099942544";
+
         public static bool HasLiveIds(Func<string, string> env, AdIds ids)
         {
             foreach (string name in ids.RequiredVars)
-                if (Read(env, name) == null) return false;
+                if (!IsLive(Read(env, name))) return false;
             return true;
         }
+
+        static bool IsLive(string value) =>
+            value != null && value.StartsWith(PublisherPrefix) && !value.StartsWith(GoogleTestPublisher);
 
         static string Read(Func<string, string> env, string name) =>
             env(name) is string value && value.Trim().Length > 0 ? value.Trim() : null;

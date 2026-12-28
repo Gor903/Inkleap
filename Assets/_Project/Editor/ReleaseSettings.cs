@@ -46,6 +46,9 @@ namespace Inkleap.Editor
             "android.permission.ACCESS_ADSERVICES_TOPICS",
             "android.permission.WAKE_LOCK",
             "android.permission.FOREGROUND_SERVICE",
+            // Not requested: WorkManager's services guard themselves with these android:permission attributes.
+            "android.permission.BIND_JOB_SERVICE",
+            "android.permission.DUMP",
         };
 
         // Permissions Unity adds on its own that the manifest must strip; none, since ads need the network.

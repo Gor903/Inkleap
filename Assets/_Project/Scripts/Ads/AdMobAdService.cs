@@ -105,6 +105,8 @@ namespace Inkleap.Ads
             });
             view.OnBannerAdLoadFailed += _ => OnMain(() =>
             {
+                // A failed refresh of the loaded banner keeps the last ad; only a first load is torn down and retried.
+                if (banner == view) return;
                 loadingBanner = false;
                 view.Destroy();
                 RetryLater(bannerRetry, () => { if (bannerWanted) LoadBanner(); });

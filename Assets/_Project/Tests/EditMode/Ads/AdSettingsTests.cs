@@ -15,20 +15,20 @@ namespace Inkleap.Tests.Ads
 
         static Dictionary<string, string> AllLive() => new Dictionary<string, string>
         {
-            [Ids.AppIdVar] = "app",
-            [Ids.BannerIdVar] = "banner",
-            [Ids.InterstitialIdVar] = "interstitial",
-            [Ids.RewardedContinueIdVar] = "continue",
+            [Ids.AppIdVar] = "ca-app-pub-1111111111111111~1",
+            [Ids.BannerIdVar] = "ca-app-pub-1111111111111111/2",
+            [Ids.InterstitialIdVar] = "ca-app-pub-1111111111111111/3",
+            [Ids.RewardedContinueIdVar] = "ca-app-pub-1111111111111111/4",
         };
 
         [Test]
         public void EachPlacementGetsItsOwnUnit()
         {
             AdSettings settings = AdSettings.FromEnvironment(Env(AllLive()), Ids);
-            Assert.AreEqual("banner", settings.Banner);
-            Assert.AreEqual("interstitial", settings.Interstitial);
-            Assert.AreEqual("continue", settings.RewardedContinue);
-            Assert.AreEqual("app", AdSettings.AppIdFrom(Env(AllLive()), Ids));
+            Assert.AreEqual("ca-app-pub-1111111111111111/2", settings.Banner);
+            Assert.AreEqual("ca-app-pub-1111111111111111/3", settings.Interstitial);
+            Assert.AreEqual("ca-app-pub-1111111111111111/4", settings.RewardedContinue);
+            Assert.AreEqual("ca-app-pub-1111111111111111~1", AdSettings.AppIdFrom(Env(AllLive()), Ids));
         }
 
         [Test]
@@ -94,6 +94,23 @@ namespace Inkleap.Tests.Ads
         public void PrivacyPolicyUrl_IsSet()
         {
             StringAssert.StartsWith("https://", AdSettings.PrivacyPolicyUrl);
+        }
+
+        [TestCase("ca-app-pub-3940256099942544/6300978111")]
+        [TestCase("banner")]
+        public void LiveIds_RejectTestOrMalformedUnits(string unit)
+        {
+            var vars = AllLive();
+            vars[Ids.BannerIdVar] = unit;
+            Assert.IsFalse(AdSettings.HasLiveIds(Env(vars), Ids));
+        }
+
+        [Test]
+        public void LiveIds_AcceptRealShapedUnits()
+        {
+            var vars = new Dictionary<string, string>();
+            foreach (string name in Ids.RequiredVars) vars[name] = "ca-app-pub-1111111111111111/2222222222";
+            Assert.IsTrue(AdSettings.HasLiveIds(Env(vars), Ids));
         }
     }
 }
