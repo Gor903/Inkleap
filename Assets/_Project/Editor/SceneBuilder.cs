@@ -222,6 +222,8 @@ namespace Inkleap.Editor
             Button trailsButton = Stroke("TrailsButton", screen, L.Menu.Levels.Offset(0, L.Menu.ItemStep), Strings.Trails, L.Menu.ItemSize);
             Button settingsButton = Stroke("SettingsButton", screen, L.Menu.Levels.Offset(0, 2 * L.Menu.ItemStep), Strings.Settings, L.Menu.ItemSize);
             var total = Label("BlossomTotal", Place("BlossomTotal", screen, L.Menu.Total), _fonts.SansBold, L.Menu.TotalSize, Palette.Ink, "");
+            StoreButton removeAds = Store(TextButton(Place("RemoveAdsButton", screen, L.Menu.RemoveAds), null, L.Menu.RemoveAdsSize,
+                Palette.Ink2, Strings.RemoveAdsLabel(null), _fonts.Sans));
             for (int i = 0; i < 3; i++)
                 Decor(Place("Blossom" + i, screen, L.Menu.Blossom.Offset(i * L.Menu.BlossomStep, 0)), SpriteKeys.Blossom, true);
 
@@ -234,6 +236,7 @@ namespace Inkleap.Editor
             Set(menu, "trailsButton", trailsButton);
             Set(menu, "settingsButton", settingsButton);
             Set(menu, "blossomTotal", total);
+            Set(menu, "removeAds", removeAds);
             return menu;
         }
 
@@ -361,6 +364,9 @@ namespace Inkleap.Editor
             Stepper calibration = BuildStepper(screen, Row(3, L.Settings.Stepper));
             Button restore = Stroke("RestoreButton", screen, L.Settings.Restore, Strings.RestorePurchase, L.Settings.LabelSize);
             Button privacy = Stroke("PrivacyButton", screen, L.Settings.Privacy, Strings.Privacy, L.Settings.LabelSize);
+            Button adChoices = Stroke("AdChoicesButton", screen, L.Settings.AdChoices, Strings.AdChoices, L.Settings.LabelSize);
+            StoreButton removeAds = Store(Stroke("RemoveAdsButton", screen, L.Settings.RemoveAds, Strings.RemoveAdsLabel(null), L.Settings.LabelSize));
+            var message = Label("Message", Place("Message", screen, L.Settings.Message), _fonts.Sans, L.Settings.MessageSize, Palette.Ink2, "");
 
             var settings = screen.gameObject.AddComponent<SettingsScreen>();
             Set(settings, "backButton", back);
@@ -371,6 +377,9 @@ namespace Inkleap.Editor
             Set(settings, "calibration", calibration);
             Set(settings, "restoreButton", restore);
             Set(settings, "privacyButton", privacy);
+            Set(settings, "adChoicesButton", adChoices);
+            Set(settings, "removeAds", removeAds);
+            Set(settings, "message", message);
             return settings;
         }
 
@@ -580,6 +589,14 @@ namespace Inkleap.Editor
             button.targetGraphic = image;
             Label("Label", Stretch("Label", rect), font ? font : _fonts.Display, size, color, text);
             return button;
+        }
+
+        static StoreButton Store(Button button)
+        {
+            var store = button.gameObject.AddComponent<StoreButton>();
+            Set(store, "button", button);
+            Set(store, "label", button.GetComponentInChildren<Text>());
+            return store;
         }
 
         static Button IconButton(string name, Transform parent, Box box, string spriteKey)

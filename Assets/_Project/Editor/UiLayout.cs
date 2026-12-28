@@ -55,6 +55,8 @@ namespace Inkleap.Editor
             public static readonly Box Pip = new Box(1265, 410, 72, 76);
             public static readonly Box Thorn = new Box(1265, 550, 26, 34);
             public const float ThornStep = 55f;
+            public static readonly Box RemoveAds = new Box(1050, 417, 300, 44);
+            public const int RemoveAdsSize = 22;
         }
 
         public static class LevelSelect
@@ -156,8 +158,12 @@ namespace Inkleap.Editor
             public static readonly Vector2 Handle = new Vector2(44, 44);
             public static readonly Vector2 Toggle = new Vector2(220, 60);
             public static readonly Vector2 Stepper = new Vector2(300, 60);
-            public static readonly Box Restore = new Box(780, 520, 380, 60);
-            public static readonly Box Privacy = new Box(780, 600, 380, 60);
+            public static readonly Box Restore = new Box(580, 520, 360, 60);
+            public static readonly Box RemoveAds = new Box(980, 520, 360, 60);
+            public static readonly Box Privacy = new Box(580, 600, 360, 60);
+            public static readonly Box AdChoices = new Box(980, 600, 360, 60);
+            public static readonly Box Message = new Box(780, 668, 700, 36);
+            public const int MessageSize = 20;
         }
 
         public static class Stepper

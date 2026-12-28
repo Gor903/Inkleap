@@ -26,6 +26,11 @@ namespace Inkleap.Core
         public const string RestorePurchase = "Restore purchase";
         public const string Privacy = "Privacy";
         public const string AdChoices = "Ad choices";
+        // Shown until the store sends its own localised price.
+        public const string RemoveAdsPrice = "$2.99";
+        public const string RestoreDone = "Purchase restored";
+        public const string RestoreNothing = "No purchase to restore";
+        public const string RestoreFailed = "The store could not be reached";
 
         public const string Tagline = "tap with the beat · leap the ink";
         public const string LevelsFooter = "10 levels · each adds one new ink to leap";
@@ -42,6 +47,8 @@ namespace Inkleap.Core
         static readonly string[] Percents = BuildPercents();
         static readonly string[] Tries = new string[CachedTries + 1];
 
+        // Cached so the HUD can relabel every frame without garbage; filled the first time each try is reached.
+        public static string RemoveAdsLabel(string price) => RemoveAds + "  " + (string.IsNullOrEmpty(price) ? RemoveAdsPrice : price);
         // Cached so the HUD can relabel every frame without garbage; filled the first time each try is reached.
         public static string Try(int n)
         {

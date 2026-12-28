@@ -99,14 +99,15 @@ namespace Inkleap.Tests.PlayMode
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects()) UnityEngine.Object.Destroy(root);
             AppController.SavePathOverride = null;
             AppController.AdServiceOverride = null;
+            AppController.PurchaseServiceOverride = null;
             AppController.HapticsDriverOverride = null;
             AppController.ClockOverride = null;
             if (saveDir != null && Directory.Exists(saveDir)) Directory.Delete(saveDir, true);
             base.TearDown();
         }
 
-        // fakeClock false runs on the real audio clock, for the device-only tests.
-        protected IEnumerator Boot(bool fakeClock = true, Action<SaveData> seed = null)
+        // fakeClock false runs on the real audio clock, for the device-only tests; adService and store replace the fakes.
+        protected IEnumerator Boot(bool fakeClock = true, Action<SaveData> seed = null, IAdService adService = null, IPurchaseService store = null)
         {
             saveDir = Path.Combine(Application.temporaryCachePath, "inkleap-tests", Guid.NewGuid().ToString("N"));
             savePath = Path.Combine(saveDir, "save.json");
@@ -119,7 +120,8 @@ namespace Inkleap.Tests.PlayMode
             }
             AppController.SavePathOverride = savePath;
             ads = new FakeAds();
-            AppController.AdServiceOverride = ads;
+            AppController.AdServiceOverride = adService ?? ads;
+            AppController.PurchaseServiceOverride = store ?? new EditorPurchaseService();
             AppController.HapticsDriverOverride = new SilentHaptics();
             if (fakeClock)
             {

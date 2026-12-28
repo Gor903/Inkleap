@@ -77,6 +77,8 @@ namespace Inkleap.Tests.App
         protected AppController app;
         protected FakeAudioClock clock;
         protected SpyAdService ads;
+        protected EditorPurchaseService store;
+        protected readonly System.Collections.Generic.List<string> openedUrls = new System.Collections.Generic.List<string>();
         protected NoHaptics haptics;
         protected string savePath;
         string saveDir;
@@ -90,10 +92,13 @@ namespace Inkleap.Tests.App
             savePath = Path.Combine(saveDir, "save.json");
             clock = new FakeAudioClock();
             ads = new SpyAdService();
+            store = new EditorPurchaseService();
+            openedUrls.Clear();
             haptics = new NoHaptics();
             AppController.SavePathOverride = savePath;
             AppController.ClockOverride = clock;
             AppController.AdServiceOverride = ads;
+            AppController.PurchaseServiceOverride = store;
             AppController.HapticsDriverOverride = haptics;
         }
 
@@ -102,6 +107,7 @@ namespace Inkleap.Tests.App
             AppController.SavePathOverride = null;
             AppController.ClockOverride = null;
             AppController.AdServiceOverride = null;
+            AppController.PurchaseServiceOverride = null;
             AppController.HapticsDriverOverride = null;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             if (Directory.Exists(saveDir)) Directory.Delete(saveDir, true);
@@ -114,6 +120,7 @@ namespace Inkleap.Tests.App
             SceneBuilder.Populate();
             app = Object.FindAnyObjectByType<AppController>();
             Assert.IsNotNull(app, "the built scene has no AppController");
+            app.OpenUrl = openedUrls.Add;
             app.Boot();
         }
 

@@ -14,6 +14,7 @@ namespace Inkleap.Game
         [SerializeField] Button trailsButton;
         [SerializeField] Button settingsButton;
         [SerializeField] Text blossomTotal;
+        [SerializeField] StoreButton removeAds;
 
         public event Action PlayPressed;
         public event Action LevelsPressed;
@@ -28,6 +29,7 @@ namespace Inkleap.Game
         public Button TrailsButton => trailsButton;
         public Button SettingsButton => settingsButton;
         public Text BlossomTotal => blossomTotal;
+        public StoreButton RemoveAds => removeAds;
 
         public void Init()
         {
@@ -35,6 +37,7 @@ namespace Inkleap.Game
             levelsButton.onClick.AddListener(() => LevelsPressed?.Invoke());
             trailsButton.onClick.AddListener(() => TrailsPressed?.Invoke());
             settingsButton.onClick.AddListener(() => SettingsPressed?.Invoke());
+            removeAds.Init();
         }
 
         public void Show(string play, string total)

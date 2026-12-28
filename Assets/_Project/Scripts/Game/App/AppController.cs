@@ -11,9 +11,10 @@ namespace Inkleap.Game
     {
         const string SaveFileName = "save.json";
 
-        // Tests point these at fakes; null means the real file, ad network, vibrator and audio clock.
+        // Tests point these at fakes; null means the real file, ad network, store, vibrator and audio clock.
         public static string SavePathOverride;
         public static IAdService AdServiceOverride;
+        public static IPurchaseService PurchaseServiceOverride;
         public static IHapticsDriver HapticsDriverOverride;
         public static IAudioClock ClockOverride;
 
@@ -63,6 +64,10 @@ namespace Inkleap.Game
         public SaveService Save { get; private set; }
         public Progress Progress { get; private set; }
         public IAdService Ads { get; private set; }
+        public IPurchaseService Store { get; private set; }
+
+        // Tests swap this out, so a press never opens a real browser.
+        public Action<string> OpenUrl { get; set; } = Application.OpenURL;
         public RunRig Rig { get; private set; }
         public LevelData[] Levels { get; private set; }
         public int LevelIndex { get; private set; }
@@ -93,7 +98,7 @@ namespace Inkleap.Game
             _clock = ClockOverride ?? new UnityAudioClock();
             _hapticsDriver = HapticsDriverOverride ?? new AndroidHapticsDriver();
             _haptics = new Haptics(() => Save.Data.haptics, _hapticsDriver);
-            Ads = AdServiceOverride ?? DefaultAds();
+            PickStores();
             _pacing = new InterstitialPacing(config.adPacing);
             _sessionStart = _clock.RealtimeNow;
 
@@ -106,16 +111,22 @@ namespace Inkleap.Game
             router.Changed += OnScreenChanged;
             Wire();
             Ads.Init();
+            Store.Init();
             ShowMenu();
         }
 
-        // The one place that knows the platform; real ads replace the null service in the ads step.
-        static IAdService DefaultAds()
+        // The one place that knows the platform; everything else talks to the interfaces.
+        void PickStores()
         {
-#if UNITY_EDITOR
-            return new EditorAdService();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Ads = AdServiceOverride ?? new AdMobAdService();
+            Store = PurchaseServiceOverride ?? new StorePurchaseService();
+#elif UNITY_EDITOR
+            Ads = AdServiceOverride ?? new EditorAdService();
+            Store = PurchaseServiceOverride ?? new EditorPurchaseService();
 #else
-            return new NullAdService();
+            Ads = AdServiceOverride ?? new NullAdService();
+            Store = PurchaseServiceOverride ?? new NullPurchaseService();
 #endif
         }
 
@@ -126,6 +137,7 @@ namespace Inkleap.Game
             menu.LevelsPressed += ShowLevelSelect;
             menu.TrailsPressed += ShowTrails;
             menu.SettingsPressed += ShowSettings;
+            menu.RemoveAds.Pressed += BuyRemoveAds;
 
             levelSelect.Init();
             levelSelect.LevelPressed += i => OpenLevel(i);
@@ -157,7 +169,13 @@ namespace Inkleap.Game
             settings.HapticsPressed += ToggleHaptics;
             settings.Calibration.Stepped += StepCalibration;
             settings.RestorePressed += RestorePurchases;
-            settings.PrivacyPressed += ShowPrivacy;
+            settings.PrivacyPressed += ShowPrivacyPolicy;
+            settings.AdChoicesPressed += () => Ads.ShowPrivacyOptions();
+            settings.RemoveAds.Pressed += BuyRemoveAds;
+
+            Ads.ReadinessChanged += OnAdsReadinessChanged;
+            Store.RemoveAdsOwned += OnRemoveAdsOwned;
+            Store.Changed += RefreshStoreOffer;
 
             Run.TryStarted += OnTryStarted;
             Run.Died += OnDied;
@@ -199,7 +217,16 @@ namespace Inkleap.Game
             Save.Save();
         }
 
-        void OnDestroy() => (_hapticsDriver as IDisposable)?.Dispose();
+        void OnDestroy()
+        {
+            (_hapticsDriver as IDisposable)?.Dispose();
+            if (Ads != null) Ads.ReadinessChanged -= OnAdsReadinessChanged;
+            if (Store != null)
+            {
+                Store.RemoveAdsOwned -= OnRemoveAdsOwned;
+                Store.Changed -= RefreshStoreOffer;
+            }
+        }
 
         // Per-frame screen state: the HUD numbers and whether the continue offer is up.
         public void Refresh(float deltaSeconds = 0f)
@@ -275,6 +302,7 @@ namespace Inkleap.Game
             int next = NextLevel();
             menu.Show(Strings.PlayLabel(next + 1, Levels[next].Name, Progress.BestPercent(next)),
                 Strings.BlossomTotal(Progress.TotalBlossoms, MaxBlossoms));
+            RefreshStoreOffer();
             router.Show(ScreenId.Menu);
         }
 
@@ -313,6 +341,9 @@ namespace Inkleap.Game
         {
             var d = Save.Data;
             settings.Show(d.musicVolume, d.sfxVolume, d.haptics, d.haptics ? Strings.On : Strings.Off);
+            settings.ShowAdChoices(Ads.PrivacyOptionsRequired);
+            settings.ShowMessage(null);
+            RefreshStoreOffer();
             ShowCalibration();
             router.Show(ScreenId.Settings);
         }
@@ -396,9 +427,10 @@ namespace Inkleap.Game
         void MaybeInterstitial(AdMoment moment, Action proceed)
         {
             double now = SessionSeconds;
-            if (_pacing.ShouldShow(moment, now, Save.Data.adsRemoved) && Ads.IsInterstitialReady)
+            if (_pacing.ShouldShow(moment, now, Save.Data.adsRemoved))
             {
-                _pacing.NoteInterstitialShown(now);
+                // With no ad ready the call only drops an expired one and asks for a new one, so nothing counts as shown.
+                if (Ads.IsInterstitialReady) _pacing.NoteInterstitialShown(now);
                 Ads.ShowInterstitial(proceed);
                 return;
             }
@@ -463,9 +495,48 @@ namespace Inkleap.Game
             pause.Calibration.Value.text = text;
         }
 
-        // The store and the consent form arrive with the ads step; until then these two buttons do nothing.
-        void RestorePurchases() { }
+        void BuyRemoveAds()
+        {
+            if (!Save.Data.adsRemoved) Store.BuyRemoveAds();
+        }
 
-        void ShowPrivacy() { }
+        // A purchase or a restore: the banner goes at once and no interstitial is asked for again.
+        void OnRemoveAdsOwned()
+        {
+            if (!Save.Data.adsRemoved)
+            {
+                Save.Data.adsRemoved = true;
+                Save.Save();
+            }
+            Ads.HideBanner();
+            RefreshStoreOffer();
+        }
+
+        void RefreshStoreOffer()
+        {
+            string label = Strings.RemoveAdsLabel(Store.RemoveAdsPrice);
+            bool owned = Save.Data.adsRemoved;
+            menu.RemoveAds.Show(owned, Store.CanBuy, label);
+            settings.RemoveAds.Show(owned, Store.CanBuy, label);
+        }
+
+        void RestorePurchases()
+        {
+            settings.ShowMessage(null);
+            Store.Restore(result => settings.ShowMessage(result switch
+            {
+                RestoreResult.Restored => Strings.RestoreDone,
+                RestoreResult.NothingFound => Strings.RestoreNothing,
+                _ => Strings.RestoreFailed,
+            }));
+        }
+
+        void ShowPrivacyPolicy() => OpenUrl(AdSettings.PrivacyPolicyUrl);
+
+        // The consent answer arrives with the ads and decides whether Settings offers the ad choices.
+        void OnAdsReadinessChanged()
+        {
+            if (router.Current == ScreenId.Settings) settings.ShowAdChoices(Ads.PrivacyOptionsRequired);
+        }
     }
 }

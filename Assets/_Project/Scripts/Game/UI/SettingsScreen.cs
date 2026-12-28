@@ -14,6 +14,9 @@ namespace Inkleap.Game
         [SerializeField] Stepper calibration;
         [SerializeField] Button restoreButton;
         [SerializeField] Button privacyButton;
+        [SerializeField] Button adChoicesButton;
+        [SerializeField] StoreButton removeAds;
+        [SerializeField] Text message;
 
         public event Action BackPressed;
         public event Action<float> MusicChanged;
@@ -21,6 +24,7 @@ namespace Inkleap.Game
         public event Action HapticsPressed;
         public event Action RestorePressed;
         public event Action PrivacyPressed;
+        public event Action AdChoicesPressed;
 
         public Button BackButton => backButton;
         public Slider MusicSlider => musicSlider;
@@ -30,6 +34,9 @@ namespace Inkleap.Game
         public Stepper Calibration => calibration;
         public Button RestoreButton => restoreButton;
         public Button PrivacyButton => privacyButton;
+        public Button AdChoicesButton => adChoicesButton;
+        public StoreButton RemoveAds => removeAds;
+        public Text Message => message;
 
         public void Init()
         {
@@ -39,6 +46,8 @@ namespace Inkleap.Game
             hapticsButton.onClick.AddListener(() => HapticsPressed?.Invoke());
             restoreButton.onClick.AddListener(() => RestorePressed?.Invoke());
             privacyButton.onClick.AddListener(() => PrivacyPressed?.Invoke());
+            adChoicesButton.onClick.AddListener(() => AdChoicesPressed?.Invoke());
+            removeAds.Init();
             calibration.Init();
         }
 
@@ -49,5 +58,10 @@ namespace Inkleap.Game
             sfxSlider.SetValueWithoutNotify(sfx);
             hapticsLabel.text = hapticsText;
         }
+
+        // Ad choices is offered only where the consent rules ask for a way back to them.
+        public void ShowAdChoices(bool required) => adChoicesButton.gameObject.SetActive(required);
+
+        public void ShowMessage(string text) => message.text = text ?? "";
     }
 }
