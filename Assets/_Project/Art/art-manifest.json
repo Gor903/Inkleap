@@ -1,0 +1,1127 @@
+{
+ "ppu": 256,
+ "sprites": [
+  {
+   "name": "ground_stroke",
+   "path": "World/ground_stroke.png",
+   "width": 1024,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ground_fill",
+   "path": "World/ground_fill.png",
+   "width": 256,
+   "height": 256,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "tile": "xy",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ground_ticks",
+   "path": "World/ground_ticks.png",
+   "width": 1024,
+   "height": 96,
+   "pivot": [
+    0.0,
+    1.0
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gap_wash",
+   "path": "World/gap_wash.png",
+   "width": 256,
+   "height": 768,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gap_edge_l",
+   "path": "World/gap_edge_l.png",
+   "width": 64,
+   "height": 256,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gap_edge_r",
+   "path": "World/gap_edge_r.png",
+   "width": 64,
+   "height": 256,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "stone_tile",
+   "path": "World/stone_tile.png",
+   "width": 256,
+   "height": 256,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "xy",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "stone_cap",
+   "path": "World/stone_cap.png",
+   "width": 1024,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "beam",
+   "path": "World/beam.png",
+   "width": 1024,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "thorn_0",
+   "path": "World/thorn_0.png",
+   "width": 128,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.05
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "thorn_1",
+   "path": "World/thorn_1.png",
+   "width": 128,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.05
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "thorn_2",
+   "path": "World/thorn_2.png",
+   "width": 128,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.05
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "thorn_down_0",
+   "path": "World/thorn_down_0.png",
+   "width": 128,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "thorn_down_1",
+   "path": "World/thorn_down_1.png",
+   "width": 128,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "lotus",
+   "path": "World/lotus.png",
+   "width": 320,
+   "height": 192,
+   "pivot": [
+    0.5,
+    0.14
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "plank_solid",
+   "path": "World/plank_solid.png",
+   "width": 256,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    28,
+    0,
+    28,
+    0
+   ]
+  },
+  {
+   "name": "plank_hollow",
+   "path": "World/plank_hollow.png",
+   "width": 256,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    28,
+    0,
+    28,
+    0
+   ]
+  },
+  {
+   "name": "plank_crack",
+   "path": "World/plank_crack.png",
+   "width": 256,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    28,
+    0,
+    28,
+    0
+   ]
+  },
+  {
+   "name": "stamp_body",
+   "path": "World/stamp_body.png",
+   "width": 256,
+   "height": 448,
+   "pivot": [
+    0.5,
+    0.01
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "stamp_rope",
+   "path": "World/stamp_rope.png",
+   "width": 32,
+   "height": 512,
+   "pivot": [
+    0.5,
+    1.0
+   ],
+   "tile": "y",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "stamp_shadow",
+   "path": "World/stamp_shadow.png",
+   "width": 320,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "kite",
+   "path": "World/kite.png",
+   "width": 192,
+   "height": 320,
+   "pivot": [
+    0.5,
+    0.7
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gust_0",
+   "path": "World/gust_0.png",
+   "width": 448,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gust_1",
+   "path": "World/gust_1.png",
+   "width": 448,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gust_2",
+   "path": "World/gust_2.png",
+   "width": 448,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "fog",
+   "path": "World/fog.png",
+   "width": 512,
+   "height": 640,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "tile": "",
+   "border": [
+    160,
+    120,
+    160,
+    120
+   ]
+  },
+  {
+   "name": "ripple",
+   "path": "World/ripple.png",
+   "width": 384,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ring_land",
+   "path": "World/ring_land.png",
+   "width": 384,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "enso_gate",
+   "path": "World/enso_gate.png",
+   "width": 896,
+   "height": 896,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "blossom",
+   "path": "World/blossom.png",
+   "width": 160,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "blossom_empty",
+   "path": "World/blossom_empty.png",
+   "width": 160,
+   "height": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "pip",
+   "path": "Fx/pip.png",
+   "width": 192,
+   "height": 192,
+   "pivot": [
+    0.5,
+    0.0625
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "pip_blink",
+   "path": "Fx/pip_blink.png",
+   "width": 192,
+   "height": 192,
+   "pivot": [
+    0.5,
+    0.0625
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "droplet",
+   "path": "Fx/droplet.png",
+   "width": 40,
+   "height": 40,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "splat",
+   "path": "Fx/splat.png",
+   "width": 640,
+   "height": 448,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "trail_dot",
+   "path": "Fx/trail_dot.png",
+   "width": 48,
+   "height": 48,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "trail_dot_grey",
+   "path": "Fx/trail_dot_grey.png",
+   "width": 48,
+   "height": 48,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "seal_clear",
+   "path": "Fx/seal_clear.png",
+   "width": 384,
+   "height": 384,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "paper",
+   "path": "Bg/paper.png",
+   "width": 1024,
+   "height": 1024,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "xy",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "vignette",
+   "path": "Bg/vignette.png",
+   "width": 1024,
+   "height": 512,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "enso_moon",
+   "path": "Bg/enso_moon.png",
+   "width": 512,
+   "height": 512,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mountains_far",
+   "path": "Bg/mountains_far.png",
+   "width": 2048,
+   "height": 640,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mountains_mid",
+   "path": "Bg/mountains_mid.png",
+   "width": 2048,
+   "height": 640,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mountains_near",
+   "path": "Bg/mountains_near.png",
+   "width": 2048,
+   "height": 640,
+   "pivot": [
+    0.5,
+    0.0
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mist",
+   "path": "Bg/mist.png",
+   "width": 2048,
+   "height": 256,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "btn_stroke",
+   "path": "Ui/btn_stroke.png",
+   "width": 512,
+   "height": 48,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    24,
+    0,
+    24,
+    0
+   ]
+  },
+  {
+   "name": "btn_red",
+   "path": "Ui/btn_red.png",
+   "width": 512,
+   "height": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    56,
+    0,
+    56,
+    0
+   ]
+  },
+  {
+   "name": "btn_grey",
+   "path": "Ui/btn_grey.png",
+   "width": 512,
+   "height": 128,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    56,
+    0,
+    56,
+    0
+   ]
+  },
+  {
+   "name": "progress_bg",
+   "path": "Ui/progress_bg.png",
+   "width": 256,
+   "height": 32,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    16,
+    0,
+    16,
+    0
+   ]
+  },
+  {
+   "name": "progress_fill",
+   "path": "Ui/progress_fill.png",
+   "width": 256,
+   "height": 32,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    16,
+    0,
+    16,
+    0
+   ]
+  },
+  {
+   "name": "best_marker",
+   "path": "Ui/best_marker.png",
+   "width": 16,
+   "height": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "node",
+   "path": "Ui/node.png",
+   "width": 224,
+   "height": 224,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "node_locked",
+   "path": "Ui/node_locked.png",
+   "width": 224,
+   "height": 224,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "path",
+   "path": "Ui/path.png",
+   "width": 256,
+   "height": 32,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "x",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "card",
+   "path": "Ui/card.png",
+   "width": 512,
+   "height": 512,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    72,
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "icon_pause",
+   "path": "Ui/icon_pause.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_back",
+   "path": "Ui/icon_back.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_lock",
+   "path": "Ui/icon_lock.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_check",
+   "path": "Ui/icon_check.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_restart",
+   "path": "Ui/icon_restart.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_home",
+   "path": "Ui/icon_home.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_sound",
+   "path": "Ui/icon_sound.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_music",
+   "path": "Ui/icon_music.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_vibrate",
+   "path": "Ui/icon_vibrate.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_ads",
+   "path": "Ui/icon_ads.png",
+   "width": 96,
+   "height": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "icon_app",
+   "path": "Ui/icon_app.png",
+   "width": 512,
+   "height": 512,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "tile": "",
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
