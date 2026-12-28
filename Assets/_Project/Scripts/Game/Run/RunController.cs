@@ -134,6 +134,14 @@ namespace Inkleap.Game
             return true;
         }
 
+        // Leaving the level: the song stops and nothing moves until the next Begin.
+        public void Stop()
+        {
+            if (_music != null) _music.Stop();
+            _input.Clear();
+            State = RunState.Idle;
+        }
+
         public void Restart()
         {
             if (State == RunState.Idle) return;

@@ -74,6 +74,19 @@ namespace Inkleap.Game
         public float blotAlpha = 0.25f;
     }
 
+    // Screen timings and feedback strengths; layout lives with the scene builder.
+    [Serializable]
+    public sealed class UiTuning
+    {
+        public float tryBannerSeconds = 0.9f;
+        public float captionSeconds = 3f;
+        public float sealSlamSeconds = 0.25f;
+        public float sealSlamScale = 2.2f;
+        public long deathBuzzMs = 40;
+        public int deathBuzzAmplitude = 180;
+        public int targetFrameRate = 60;
+    }
+
     // The one tuning asset; created by the editor step, so a value changes in one place.
     public sealed class GameConfig : ScriptableObject
     {
@@ -85,5 +98,6 @@ namespace Inkleap.Game
         public ViewTuning view = new ViewTuning();
         public int[] trailUnlocks = { 0, 5, 10, 15, 20, 30 };
         public CalibrationRange calibration = new CalibrationRange();
+        public UiTuning ui = new UiTuning();
     }
 }

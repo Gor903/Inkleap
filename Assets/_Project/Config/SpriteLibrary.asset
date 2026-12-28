@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2452c8eb17cc381dc90d969df29fa2c9, type: 3}
+  m_Name: SpriteLibrary
+  m_EditorClassIdentifier: Inkleap.Game::Inkleap.Game.SpriteLibrary
+  entries:
+  - key: ground_stroke
+    sprite: {fileID: 21300000, guid: 8ad32594037e396e1b0b361cf8e07dc3, type: 3}
+  - key: ground_fill
+    sprite: {fileID: 21300000, guid: 8437e97df05c6499f84e5f88d77027d6, type: 3}
+  - key: ground_ticks
+    sprite: {fileID: 21300000, guid: 0cbc0b4e10a136d94a3dd51467e0a75c, type: 3}
+  - key: gap_wash
+    sprite: {fileID: 21300000, guid: 048623a9e8a42cc58b0552b3cb077eed, type: 3}
+  - key: gap_edge_l
+    sprite: {fileID: 21300000, guid: 5a6ecbb6d0dae8d05a48f85dcaa01516, type: 3}
+  - key: gap_edge_r
+    sprite: {fileID: 21300000, guid: de1445def8f7ac59fb96bcc30200625d, type: 3}
+  - key: stone_tile
+    sprite: {fileID: 21300000, guid: 61338bb9f31d6b4bb95c7fcd4b550f4a, type: 3}
+  - key: stone_cap
+    sprite: {fileID: 21300000, guid: 55d72ce1e80a5220993e137e54cdd969, type: 3}
+  - key: beam
+    sprite: {fileID: 21300000, guid: 1a8fd116c43bb9590a2b04c11c181d30, type: 3}
+  - key: thorn_0
+    sprite: {fileID: 21300000, guid: fb2ea8ef87be7bcf8a23e0e98e98578b, type: 3}
+  - key: thorn_1
+    sprite: {fileID: 21300000, guid: 34b1341183edce25fbb3e9dbdefd0b9a, type: 3}
+  - key: thorn_2
+    sprite: {fileID: 21300000, guid: b905020a9b749049483d008ded03067f, type: 3}
+  - key: thorn_down_0
+    sprite: {fileID: 21300000, guid: 12206655bb3bc8b8dbdcec55a11eed3a, type: 3}
+  - key: thorn_down_1
+    sprite: {fileID: 21300000, guid: a488cc6c34ae3382d9963bb008f813f5, type: 3}
+  - key: lotus
+    sprite: {fileID: 21300000, guid: 8a2f4cd622be45dfa9a3fbef406b1fc9, type: 3}
+  - key: plank_solid
+    sprite: {fileID: 21300000, guid: 275070d3f0aad0acf818bfe20b65809c, type: 3}
+  - key: plank_hollow
+    sprite: {fileID: 21300000, guid: d5579de1885115f71a8215d66a6f1a8e, type: 3}
+  - key: plank_crack
+    sprite: {fileID: 21300000, guid: 0864ae6d48aadbc83a833db8bcef38a9, type: 3}
+  - key: stamp_body
+    sprite: {fileID: 21300000, guid: 2efd5d66b29075fb99a69b048e5b0c2c, type: 3}
+  - key: stamp_rope
+    sprite: {fileID: 21300000, guid: d98422a03a60b3d0fba4f5689a0c7f14, type: 3}
+  - key: stamp_shadow
+    sprite: {fileID: 21300000, guid: aae09895625125c81aab220f44edf2f0, type: 3}
+  - key: kite
+    sprite: {fileID: 21300000, guid: 6a2c709b624212994b68bdfd6bf015ae, type: 3}
+  - key: gust_0
+    sprite: {fileID: 21300000, guid: 2d336f7af3680c220b1bfad8d4713b89, type: 3}
+  - key: gust_1
+    sprite: {fileID: 21300000, guid: a2fcdce82b15a18a0b35cc85b9e25c85, type: 3}
+  - key: gust_2
+    sprite: {fileID: 21300000, guid: 63e0198b75f4c72cbb5d718f41d87d98, type: 3}
+  - key: fog
+    sprite: {fileID: 21300000, guid: b63d43fadca728578a1b45d760eca126, type: 3}
+  - key: ripple
+    sprite: {fileID: 21300000, guid: 299cdb1d29117d16dbd8a7b2a0c7b195, type: 3}
+  - key: ring_land
+    sprite: {fileID: 21300000, guid: 676f12ccf206bdb62a76ad99fff1ce21, type: 3}
+  - key: enso_gate
+    sprite: {fileID: 21300000, guid: 03d15b8d09058e89e8b608b0529081fd, type: 3}
+  - key: blossom
+    sprite: {fileID: 21300000, guid: ae9a78d85ca6ec5cea3140cd66e54535, type: 3}
+  - key: blossom_empty
+    sprite: {fileID: 21300000, guid: f156c23edf3a20550935769a4bf81385, type: 3}
+  - key: pip
+    sprite: {fileID: 21300000, guid: 8fcb2034f2643ff97b3398d62c4d72b0, type: 3}
+  - key: pip_blink
+    sprite: {fileID: 21300000, guid: 22c449d518bb35857b9256c7df361d94, type: 3}
+  - key: droplet
+    sprite: {fileID: 21300000, guid: 81dcedb186f96d8688eaaf72622195ea, type: 3}
+  - key: splat
+    sprite: {fileID: 21300000, guid: 148c84c81fb6f607081373408cd7ec0d, type: 3}
+  - key: trail_dot
+    sprite: {fileID: 21300000, guid: 05dae0a130d75311493f53ca72bf6bf0, type: 3}
+  - key: trail_dot_grey
+    sprite: {fileID: 21300000, guid: ca3bdb06dd70adad180e679db4751a16, type: 3}
+  - key: seal_clear
+    sprite: {fileID: 21300000, guid: 9b3cbd6b059e19374885ae62f6916e4e, type: 3}
+  - key: paper
+    sprite: {fileID: 21300000, guid: a441baa4f25ddee70ac44126f9fea8fd, type: 3}
+  - key: vignette
+    sprite: {fileID: 21300000, guid: 069b19dc05945cdd48d667d126f88059, type: 3}
+  - key: enso_moon
+    sprite: {fileID: 21300000, guid: 2fb815c738136e5ceb9dafe1d25effca, type: 3}
+  - key: mountains_far
+    sprite: {fileID: 21300000, guid: 3c5e990648838353c934a0079bf397c4, type: 3}
+  - key: mountains_mid
+    sprite: {fileID: 21300000, guid: 80c7163e8f489671aa53b553f004a50b, type: 3}
+  - key: mountains_near
+    sprite: {fileID: 21300000, guid: 03be3385a8ae62301ab7e3fe1b4060d8, type: 3}
+  - key: mist
+    sprite: {fileID: 21300000, guid: b55e10c517daf98a5b2a46069d5f1e33, type: 3}
+  - key: btn_stroke
+    sprite: {fileID: 21300000, guid: f11a6c8160311fb2c99b1b1490e1751d, type: 3}
+  - key: btn_red
+    sprite: {fileID: 21300000, guid: e5cc9fea4b519ab71ad81466a790d387, type: 3}
+  - key: btn_grey
+    sprite: {fileID: 21300000, guid: 4ddfd464c79aec0a2827366093223778, type: 3}
+  - key: progress_bg
+    sprite: {fileID: 21300000, guid: a9f7eb51a07e42217a14245ed70f80f8, type: 3}
+  - key: progress_fill
+    sprite: {fileID: 21300000, guid: 9ac0ca9612aa58c5fa19b3bada718736, type: 3}
+  - key: best_marker
+    sprite: {fileID: 21300000, guid: 485cb4a6859ffa993acd8e0e6f17e127, type: 3}
+  - key: node
+    sprite: {fileID: 21300000, guid: 62bb965a92d879094a1d1654b98b24ce, type: 3}
+  - key: node_locked
+    sprite: {fileID: 21300000, guid: ebe9a1401d5a8c82d9dbf636b07501a9, type: 3}
+  - key: path
+    sprite: {fileID: 21300000, guid: 995cf2a402704a72c95d9393f3579812, type: 3}
+  - key: card
+    sprite: {fileID: 21300000, guid: 56394bcf6d6ce7f5cb9efc39ada010af, type: 3}
+  - key: icon_pause
+    sprite: {fileID: 21300000, guid: e9a255b3ee8645a42b3e4e2b470e0dc9, type: 3}
+  - key: icon_back
+    sprite: {fileID: 21300000, guid: 080c44bc7407e1c33ab3db01aba6d4b9, type: 3}
+  - key: icon_lock
+    sprite: {fileID: 21300000, guid: c61ff895e842a68359d6fd94cc6cc14f, type: 3}
+  - key: icon_check
+    sprite: {fileID: 21300000, guid: 399f0e6704323b9b6b17c20433bd4c0b, type: 3}
+  - key: icon_restart
+    sprite: {fileID: 21300000, guid: aa8234e049229b7e2a4b5d27cc92d196, type: 3}
+  - key: icon_home
+    sprite: {fileID: 21300000, guid: 9d08991c9821011ec9a6692ce7c2d145, type: 3}
+  - key: icon_sound
+    sprite: {fileID: 21300000, guid: d3a5c0e7aea7f805db4a02f8c9fa3ff0, type: 3}
+  - key: icon_music
+    sprite: {fileID: 21300000, guid: 2bd4e32df2d491bbc9a2e190597a62b1, type: 3}
+  - key: icon_vibrate
+    sprite: {fileID: 21300000, guid: de1c2331b41b14832bdfcc2b87b21d02, type: 3}
+  - key: icon_ads
+    sprite: {fileID: 21300000, guid: 4418672aaaba79b0da32bf7e2d2be551, type: 3}
+  - key: icon_app
+    sprite: {fileID: 21300000, guid: c9d64330bac5845b4a3e49b86e81cbb6, type: 3}
+  material: {fileID: 2100000, guid: e1bb00aa713f6e171ad6f9a97f65149d, type: 2}

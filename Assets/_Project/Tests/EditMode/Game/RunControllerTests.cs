@@ -262,5 +262,21 @@ namespace Inkleap.Tests.Game
             Assert.That(Ticks, Is.Not.AllocatingGCMemory());
             Assert.GreaterOrEqual(deaths, 2);
         }
+
+        [Test]
+        public void Stop_GoesIdle_AndLaterTicksAndTapsDoNothing()
+        {
+            run.Begin(level, null, 0);
+            Step(config.timing.leadSeconds);
+            RunFor(1.0);
+            double x = run.Sim.X;
+            run.Stop();
+            Assert.AreEqual(RunState.Idle, run.State);
+            input.Inject(clock.RealtimeNow, Vector2.zero);
+            RunFor(1.0);
+            Assert.AreEqual(x, run.Sim.X);
+            Assert.AreEqual(0, leaps);
+            Assert.IsFalse(input.TryDequeue(out _), "taps while stopped should be dropped");
+        }
     }
 }

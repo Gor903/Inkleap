@@ -106,3 +106,11 @@ MonoBehaviour:
     minMs: -150
     maxMs: 150
     stepMs: 5
+  ui:
+    tryBannerSeconds: 0.9
+    captionSeconds: 3
+    sealSlamSeconds: 0.25
+    sealSlamScale: 2.2
+    deathBuzzMs: 40
+    deathBuzzAmplitude: 180
+    targetFrameRate: 60

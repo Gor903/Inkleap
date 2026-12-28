@@ -1,3 +1,5 @@
+using System;
+
 namespace Inkleap.Core
 {
     // English UI text in one place.
@@ -15,7 +17,7 @@ namespace Inkleap.Core
         public const string Clear = "CLEAR";
         public const string Continue = "Continue from this bar";
         public const string Assisted = "Assisted";
-        public const string Locked = "Locked";
+        public const string Locked = "locked";
         public const string Calibration = "Calibration";
         public const string Music = "Music";
         public const string Sfx = "Sound effects";
@@ -25,7 +27,30 @@ namespace Inkleap.Core
         public const string Privacy = "Privacy";
         public const string AdChoices = "Ad choices";
 
+        public const string Tagline = "tap with the beat · leap the ink";
+        public const string LevelsFooter = "10 levels · each adds one new ink to leap";
+        public const string On = "On";
+        public const string Off = "Off";
+        public const string Selected = "Selected";
+        public const string Paused = "Paused";
+        const string Dot = " · ";
+
         public static string Try(int n) => "try " + n;
+        public static string PlayLabel(int number, string name, int best) =>
+            "Level " + number + Dot + name + (best > 0 ? Dot + BestPercent(best) : "");
+        public static string ResultLine(int percent, int tries) => Percent(percent) + Dot + tries + (tries == 1 ? " try" : " tries");
+        public static string CalibrationValue(int ms) => (ms > 0 ? "+" : "") + ms + " ms";
+        public static string BlossomsLabel(int have, int max) => "blossoms " + BlossomTotal(have, max);
+        public static string Bpm(double bpm) => Math.Round(bpm) + " bpm";
+        public static string Percent(int percent) => percent + "%";
+        public static string NeedsBlossoms(int count) => count + " blossoms";
+        public static string NodeStatus(bool unlocked, bool cleared, bool assisted, int best, double bpm)
+        {
+            if (!unlocked) return Locked;
+            if (cleared) return Bpm(bpm) + (assisted ? Dot + Assisted.ToLowerInvariant() : "");
+            return best > 0 ? BestPercent(best) : Bpm(bpm);
+        }
+        public static string LevelCaption(int number, string adds) => "Level " + number + Dot + adds;
         public static string BestPercent(int percent) => "best " + percent + "%";
         public static string BlossomTotal(int have, int max) => have + "/" + max;
     }
