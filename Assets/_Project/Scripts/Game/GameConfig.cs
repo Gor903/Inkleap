@@ -40,7 +40,7 @@ namespace Inkleap.Game
         public int burstCount = 22;
         public float shakeSeconds = 0.15f;
         public float shakeAmount = 0.25f;
-        public int trailLength = 24;
+        public int trailLength = 19;
         public float plankSeconds = 0.5f;
         public float plankFall = 0.8f;
         public float stampHeight = 2.6f;
@@ -65,7 +65,8 @@ namespace Inkleap.Game
         public float rippleRate = 1f;
         public float rippleGrow = 0.12f;
         public float blinkHoldSeconds = 0.12f;
-        public float trailSpacing = 0.125f;
+        // One simulation step: the concept trail is the last 19 steps of Pip's trace.
+        public float trailSpacing = 1f / 32;
         public float dropletSeconds = 0.45f;
         public float flickSpeed = 2.5f;
         public float burstSpeed = 4f;

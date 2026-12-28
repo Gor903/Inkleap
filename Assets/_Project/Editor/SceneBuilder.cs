@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Inkleap.Core;
 using Inkleap.Game;
@@ -203,7 +204,7 @@ namespace Inkleap.Editor
             RectTransform mountains = Stretch("Mountains", screen);
             mountains.anchorMin = new Vector2(0f, 1f - L.Menu.MountainsBottom / L.Height);
             mountains.anchorMax = new Vector2(1f, 1f - L.Menu.MountainsTop / L.Height);
-            Decor(mountains, SpriteKeys.MountainsFar, false);
+            Decor(mountains, "menu_hills", false);
             Decor(Place("Moon", screen, L.Menu.Moon), SpriteKeys.EnsoMoon, true);
             RectTransform ground = Stretch("Ground", screen);
             float groundTop = 1f - (L.Menu.GroundY - L.Menu.GroundHeight / 2f) / L.Height;
@@ -212,6 +213,9 @@ namespace Inkleap.Editor
             Decor(ground, SpriteKeys.GroundStroke, false);
             for (int i = 0; i < 3; i++)
                 Decor(Place("Thorn" + i, screen, L.Menu.Thorn.Offset(i * L.Menu.ThornStep, 0)), SpriteKeys.Thorn0, true);
+            var trailDots = new List<Object>();
+            var trailAges = new List<float>();
+            MenuTrail(screen, trailDots, trailAges);
             Decor(Place("Pip", screen, L.Menu.Pip), SpriteKeys.Pip, true);
 
             var title = Label("Title", Place("Title", screen, L.Menu.Title), _fonts.Display, L.Menu.TitleSize, Palette.Ink, Strings.Title);
@@ -237,7 +241,31 @@ namespace Inkleap.Editor
             Set(menu, "settingsButton", settingsButton);
             Set(menu, "blossomTotal", total);
             Set(menu, "removeAds", removeAds);
+            SetArray(menu, "trailDots", trailDots.ToArray());
+            SetFloats(menu, "trailAges", trailAges.ToArray());
+            menu.TintTrail(Palette.TrailTint(0));
             return menu;
+        }
+
+        // Oldest sample first as the concept draws it, so the newer ink lies on top; bristles thin out with the run's own rule.
+        static void MenuTrail(Transform screen, List<Object> dots, List<float> ages)
+        {
+            int n = L.Menu.TrailSamples;
+            for (int i = 0; i < n; i++)
+            {
+                float age = (float)(n - 1 - i) / n;
+                float radius = ViewMath.TrailInkRadius(L.Menu.TrailRadius, age);
+                float size = ViewMath.TrailBristleDiameter(radius) / ViewLayout.TrailDotFill;
+                float x = L.Menu.TrailStart.x + i * L.Menu.TrailStep;
+                float y = L.Menu.TrailStart.y - L.Menu.TrailRise * Mathf.Sin(Mathf.PI * i / L.Menu.TrailArc);
+                for (int b = 0; b < ViewLayout.TrailBristles.Length; b++)
+                {
+                    if (!ViewMath.TrailBristleShown(age, ViewMath.Noise(i, b))) continue;
+                    var box = new Box(x, y + ViewLayout.TrailBristles[b] * radius, size, size);
+                    dots.Add(Decor(Place("Trail" + i + "_" + b, screen, box), SpriteKeys.TrailDot, true));
+                    ages.Add(age);
+                }
+            }
         }
 
         static LevelSelectScreen BuildLevelSelect(Transform parent)
@@ -694,6 +722,16 @@ namespace Inkleap.Editor
             SerializedProperty property = serialized.FindProperty(field);
             if (property == null) throw new InvalidOperationException(target.GetType().Name + " has no serialized field " + field);
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetFloats(Object target, string field, float[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null) throw new InvalidOperationException(target.GetType().Name + " has no serialized field " + field);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).floatValue = values[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

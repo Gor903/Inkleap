@@ -41,12 +41,41 @@ namespace Inkleap.Tests.Game
         }
 
         [Test]
-        public void TrailSamples_ByDistanceTravelled_SoAStraightBounceUpStillLeavesDots()
+        public void TrailSamples_SitOnTheSimulationStepGrid_SoOneFrameCanLaySeveral()
         {
-            const float spacing = 0.125f;
-            Assert.IsTrue(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0f, 0.2f), spacing), "straight up");
-            Assert.IsTrue(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0.13f, 0f), spacing), "along the ground");
-            Assert.IsFalse(ViewMath.TrailSampleDue(Vector2.zero, new Vector2(0.05f, 0.05f), spacing), "too close");
+            const double step = 1.0 / 32;
+            Assert.AreEqual(0, ViewMath.TrailSamplesDue(0, 0.03, step), "short of the next step");
+            Assert.AreEqual(1, ViewMath.TrailSamplesDue(0, step, step), "on the next step");
+            Assert.AreEqual(3, ViewMath.TrailSamplesDue(0, 0.1, step), "a long frame crosses three");
+            Assert.AreEqual(0, ViewMath.TrailSamplesDue(0.5, 0.4, step), "moving back lays none");
+        }
+
+        [Test]
+        public void TrailInk_ShrinksFromHeadToTailAsTheConceptsDoes()
+        {
+            const float conceptR = 0.25f * 1.05f * 1.1f;
+            Assert.AreEqual(conceptR, ViewLayout.TrailRadius, 1e-3f);
+            Assert.AreEqual(0.85f * conceptR, ViewMath.TrailInkRadius(conceptR, 0f), Tolerance, "head");
+            Assert.AreEqual(0.25f * conceptR, ViewMath.TrailInkRadius(conceptR, 1f), Tolerance, "tail");
+            float last = float.MaxValue;
+            for (int i = 0; i <= Steps; i++)
+            {
+                float r = ViewMath.TrailInkRadius(conceptR, (float)i / Steps);
+                Assert.Less(r, last, "radius at step " + i);
+                last = r;
+            }
+            CollectionAssert.AreEqual(new[] { -0.55f, -0.25f, 0f, 0.25f, 0.55f }, ViewLayout.TrailBristles);
+            Assert.AreEqual(0.64f, ViewMath.TrailBristleDiameter(1f), Tolerance);
+        }
+
+        [Test]
+        public void TrailBristles_AllShowAtTheHead_AndThinOutTowardTheTail()
+        {
+            Assert.IsTrue(ViewMath.TrailBristleShown(0f, 0.999f), "head keeps every bristle");
+            Assert.IsTrue(ViewMath.TrailBristleShown(1f, 0.34f), "tail keeps a low draw");
+            Assert.IsFalse(ViewMath.TrailBristleShown(1f, 0.36f), "tail drops a high draw");
+            Assert.IsFalse(ViewMath.TrailBristleShown(0.5f, 0.7f), "halfway drops above 0.675");
+            Assert.IsTrue(ViewMath.TrailBristleShown(0.5f, 0.65f), "halfway keeps below 0.675");
         }
 
         [Test]

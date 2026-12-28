@@ -48,11 +48,20 @@ namespace Inkleap.Editor
             public static readonly Box Blossom = new Box(1395, 46, 38, 38);
             public const float BlossomStep = 43f;
             public static readonly Box Moon = new Box(1400, 215, 200, 200);
-            public const float MountainsTop = 270f;
-            public const float MountainsBottom = 570f;
-            public const float GroundY = 575f;
-            public const float GroundHeight = 30f;
+            // The rows tools/art crops menu_hills to, so its hills sit where the concept washes them.
+            public const float MountainsTop = 224f;
+            public const float MountainsBottom = 584f;
+            // The ground_stroke band, sized so its brush is the concept's 26 px stroke centred on y 576.
+            public const float GroundY = 580f;
+            public const float GroundHeight = 48f;
             public static readonly Box Pip = new Box(1265, 410, 72, 76);
+            // Concept menu(): 15 trail samples 12.48 px apart rising on a sine arc 120 px high toward Pip, ink radius 30 px.
+            public static readonly Vector2 TrailStart = new Vector2(1092, 570);
+            public const float TrailStep = 12.48f;
+            public const float TrailRise = 120f;
+            public const float TrailArc = 26f;
+            public const int TrailSamples = 15;
+            public const float TrailRadius = 30f;
             public static readonly Box Thorn = new Box(1265, 550, 26, 34);
             public const float ThornStep = 55f;
             public static readonly Box RemoveAds = new Box(1050, 417, 300, 44);
@@ -88,7 +97,7 @@ namespace Inkleap.Editor
 
         public static class Hud
         {
-            public static readonly Box Pause = new Box(55, 52, 72, 72);
+            public static readonly Box Pause = new Box(54, 53, 72, 72);
             public static readonly Box Bar = new Box(780, 50, 624, 14);
             public static readonly Vector2 BestMarker = new Vector2(4, 30);
             public static readonly Box Percent = new Box(780, 83, 140, 36);

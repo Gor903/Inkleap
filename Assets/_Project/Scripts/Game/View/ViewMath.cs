@@ -154,8 +154,21 @@ namespace Inkleap.Game
             }
         }
 
-        // By distance, not x alone, so a bounce straight up leaves dots as the concept trail does.
-        public static bool TrailSampleDue(UnityEngine.Vector2 last, UnityEngine.Vector2 now, float spacing) => (now - last).sqrMagnitude >= spacing * spacing;
+        // The concept samples Pip once per simulation step and x moves one beat per beat, so samples sit on an x grid and a frame can cross several.
+        public static int TrailSamplesDue(double lastX, double nowX, double spacing) =>
+            spacing > 0 && nowX > lastX ? (int)Math.Floor((nowX - lastX) / spacing + GridEpsilon) : 0;
+
+        const double GridEpsilon = 1e-6;
+
+        // Concept ink.trail: a sample's ink radius grows from the tail to the head.
+        public static float TrailInkRadius(float r, float age) =>
+            r * (ViewLayout.TrailRadiusTail + ViewLayout.TrailRadiusGrowth * (1f - UnityEngine.Mathf.Clamp01(age)));
+
+        public static float TrailBristleDiameter(float radius) => 2f * ViewLayout.TrailBristleSize * radius;
+
+        // Concept ink.trail keeps a bristle under a bar that falls toward the tail, so the smear dries out behind Pip.
+        public static bool TrailBristleShown(float age, float noise) =>
+            noise <= ViewLayout.TrailKeepTail + (1f - ViewLayout.TrailKeepTail) * (1f - UnityEngine.Mathf.Clamp01(age));
 
         // Concept ink.trail: Pip red at the head mixing into the trail's own ink toward the tail, alpha falling with age.
         public static UnityEngine.Color TrailColour(UnityEngine.Color tint, float age)

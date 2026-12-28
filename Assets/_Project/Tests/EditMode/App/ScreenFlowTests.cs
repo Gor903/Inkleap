@@ -165,6 +165,15 @@ namespace Inkleap.Tests.App
         }
 
         [Test]
+        public void Hud_HidesTheBestMarkUntilThereIsABest()
+        {
+            Boot();
+            app.OpenLevel(0);
+            RunFor(1.0);
+            Assert.IsFalse(app.Hud.BestMarker.gameObject.activeSelf);
+        }
+
+        [Test]
         public void Caption_ShowsWithItsCardAtTheStartOnly_AndTheTryBannerAfterARestart()
         {
             Boot();

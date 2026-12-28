@@ -303,6 +303,7 @@ namespace Inkleap.Game
             int next = NextLevel();
             menu.Show(Strings.PlayLabel(next + 1, Levels[next].Name, Progress.BestPercent(next)),
                 Strings.BlossomTotal(Progress.TotalBlossoms, MaxBlossoms));
+            menu.TintTrail(Palette.TrailTint(Save.Data.selectedTrail));
             RefreshStoreOffer();
             router.Show(ScreenId.Menu);
         }
