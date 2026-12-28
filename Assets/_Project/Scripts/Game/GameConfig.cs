@@ -47,6 +47,31 @@ namespace Inkleap.Game
         public float stampLow = 1.0f;
         public float stampDown = 0.35f;
         public float stampUp = 0.6f;
+        public float spawnMargin = 2f;
+        public float plankShakeAmount = 0.02f;
+        public float plankShakeRate = 60f;
+        public float plankDropDepth = 3f;
+        public float plankCrackBeats = 4f;
+        public float stampShadowMin = 0.16f;
+        public float stampShadowMax = 0.63f;
+        public float stampShadowBeats = 2f;
+        public int gustCount = 6;
+        public float gustWobble = 0.12f;
+        public float gustRate = 2f;
+        public float kiteBob = 0.1f;
+        public float kiteRate = 3f;
+        public float blossomBob = 0.1f;
+        public float blossomRate = 3f;
+        public float rippleRate = 1f;
+        public float rippleGrow = 0.12f;
+        public float blinkHoldSeconds = 0.12f;
+        public float trailSpacing = 0.125f;
+        public float dropletSeconds = 0.45f;
+        public float flickSpeed = 2.5f;
+        public float burstSpeed = 4f;
+        public float fxGravity = 9f;
+        public float landRippleSeconds = 0.35f;
+        public float blotAlpha = 0.25f;
     }
 
     // The one tuning asset; created by the editor step, so a value changes in one place.

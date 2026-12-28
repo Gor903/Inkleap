@@ -15,8 +15,8 @@ namespace Inkleap.Core
     public sealed class SongClock
     {
         readonly SongClockConfig _config;
-        readonly double _realtimeStart;
-        readonly double _dspStart;
+        double _realtimeStart;
+        double _dspStart;
         double _drift;
         double _now = double.NegativeInfinity;
         double _lastDsp;
@@ -36,6 +36,10 @@ namespace Inkleap.Core
         }
 
         // Song second 0 falls leadInSeconds from now on both clocks, so the time before it is negative.
+        public void Restart(double realtimeNow, double dspNow, double leadInSeconds)
+        {
+        }
+
         public static SongClock Begin(SongClockConfig config, double realtimeNow, double dspNow, double leadInSeconds) =>
             new SongClock(config, realtimeNow, dspNow, leadInSeconds);
 

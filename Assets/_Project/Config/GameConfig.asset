@@ -76,6 +76,31 @@ MonoBehaviour:
     stampLow: 1
     stampDown: 0.35
     stampUp: 0.6
+    spawnMargin: 2
+    plankShakeAmount: 0.02
+    plankShakeRate: 60
+    plankDropDepth: 3
+    plankCrackBeats: 4
+    stampShadowMin: 0.16
+    stampShadowMax: 0.63
+    stampShadowBeats: 2
+    gustCount: 6
+    gustWobble: 0.12
+    gustRate: 2
+    kiteBob: 0.1
+    kiteRate: 3
+    blossomBob: 0.1
+    blossomRate: 3
+    rippleRate: 1
+    rippleGrow: 0.12
+    blinkHoldSeconds: 0.12
+    trailSpacing: 0.125
+    dropletSeconds: 0.45
+    flickSpeed: 2.5
+    burstSpeed: 4
+    fxGravity: 9
+    landRippleSeconds: 0.35
+    blotAlpha: 0.25
   trailUnlocks: 00000000050000000a0000000f000000140000001e000000i
   calibration:
     minMs: -150
