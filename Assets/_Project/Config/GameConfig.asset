@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eff4d4348cdeaf1eabb1b57abe077a6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Inkleap.Game::Inkleap.Game.GameConfig
+  physics:
+    Radius: 0.25
+    Gravity: 3
+    JumpVelocity: 3
+    LotusVelocity: 5.4
+    WindGravity: 1.5
+    ThornWidth: 0.5
+    ThornHeight: 0.5
+    ThornInset: 0.12
+    ThornKillHeight: 0.34
+    Step: 0.03125
+    TapBuffer: 0.25
+    LotusTrigger: 0.3
+    BlockEdgeSlack: 0.5
+    BlockSideReach: 0.6
+    BlockTopSlack: 0.08
+    BlockSideDepth: 0.4
+    StampLow: 1
+    StampPress: 1
+    FallDepth: -1.5
+    BlossomReach: 0.5
+    TimeEpsilon: 0.000000001
+    LandingEpsilon: 0.000000001
+    HeightEpsilon: 0.000001
+  adPacing:
+    FirstAdAfterSeconds: 300
+    MinSecondsBetween: 180
+  run:
+    BeatsPerBar: 4
+    ContinueBarsBack: 1
+  timing:
+    restartSeconds: 0.8
+    fadeSeconds: 0.3
+    leadSeconds: 0.1
+    offerDelaySeconds: 0.15
+  songClock:
+    ResyncSeconds: 0.03
+    StallSeconds: 0.25
+  view:
+    viewBeats: 13
+    pipBeats: 3.5
+    groundFraction: 0.74
+    liftLow: 2.5
+    liftHigh: 6
+    parallax:
+    - 0.1
+    - 0.25
+    - 0.45
+    squash: 0.75
+    stretch: 1.25
+    squashSeconds: 0.12
+    bob: 0.04
+    blinkSeconds: 3.2
+    flickCount: 5
+    burstCount: 22
+    shakeSeconds: 0.15
+    shakeAmount: 0.25
+    trailLength: 24
+    plankSeconds: 0.5
+    plankFall: 0.8
+    stampHeight: 2.6
+    stampLow: 1
+    stampDown: 0.35
+    stampUp: 0.6
+  trailUnlocks: 00000000050000000a0000000f000000140000001e000000i
+  calibration:
+    minMs: -150
+    maxMs: 150
+    stepMs: 5
