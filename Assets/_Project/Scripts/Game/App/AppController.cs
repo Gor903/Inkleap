@@ -113,6 +113,7 @@ namespace Inkleap.Game
             Ads.Init();
             Store.Init();
             ShowMenu();
+            Store.CheckRemoveAds(OnRemoveAdsChecked);
         }
 
         // The one place that knows the platform; everything else talks to the interfaces.
@@ -510,6 +511,16 @@ namespace Inkleap.Game
             }
             Ads.HideBanner();
             RefreshStoreOffer();
+        }
+
+        // Only a definite "not listed" takes Remove ads back; a silent store leaves the player's purchase alone.
+        void OnRemoveAdsChecked(bool owned)
+        {
+            if (owned || !Save.Data.adsRemoved) return;
+            Save.Data.adsRemoved = false;
+            Save.Save();
+            RefreshStoreOffer();
+            OnScreenChanged(router.Current);
         }
 
         void RefreshStoreOffer()

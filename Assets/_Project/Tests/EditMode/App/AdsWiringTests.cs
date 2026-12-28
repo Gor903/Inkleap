@@ -147,6 +147,48 @@ namespace Inkleap.Tests.App
         }
 
         [Test]
+        public void RemoveAds_RefundedOnPlay_IsTakenBackAtLaunch_AndTheBannerReturns()
+        {
+            Seed(d => d.adsRemoved = true);
+            store.StillListed = false;
+            Boot();
+            Assert.IsFalse(app.Save.Data.adsRemoved);
+            Assert.IsFalse(ReadSave().adsRemoved, "the refund is written at once");
+            AssertBanner(true, "the menu after a refund");
+            Assert.IsTrue(app.Menu.RemoveAds.gameObject.activeSelf, "a refunded purchase is offered again");
+        }
+
+        [Test]
+        public void RemoveAds_StillListed_IsKept()
+        {
+            Seed(d => d.adsRemoved = true);
+            store.StillListed = true;
+            Boot();
+            Assert.IsTrue(app.Save.Data.adsRemoved);
+            AssertBanner(false, "the menu while still owned");
+            Assert.IsFalse(app.Menu.RemoveAds.gameObject.activeSelf);
+        }
+
+        [Test]
+        public void RemoveAds_WhenTheStoreGivesNoAnswer_IsKept()
+        {
+            Seed(d => d.adsRemoved = true);
+            store.StillListed = null;
+            Boot();
+            Assert.IsTrue(app.Save.Data.adsRemoved);
+            AssertBanner(false, "the menu with no answer");
+        }
+
+        [Test]
+        public void RemoveAds_RefundCheck_NeverGrantsAdsFreeToANewPlayer()
+        {
+            store.StillListed = false;
+            Boot();
+            Assert.IsFalse(app.Save.Data.adsRemoved);
+            AssertBanner(true, "the menu of a new player");
+        }
+
+        [Test]
         public void Settings_Privacy_OpensThePolicy_AndAdChoicesShowsOnlyWhereRequired()
         {
             Boot();
