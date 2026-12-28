@@ -3,6 +3,7 @@
 #
 #   tools/ci_unity.sh tests      EditMode then PlayMode, categories in CI_EXCLUDE left out
 #   tools/ci_unity.sh release    signed .aab through Inkleap.Editor.ReleaseTool.CIBuild
+#   tools/ci_unity.sh shots      pictures of the built screens (PlayMode category Screenshots) under Xvfb, into .artifacts/screens
 #
 # Every trap this script steps around cost a CI round on Hypnotic Rings; see unity/_shared/CI.md.
 set -uo pipefail
@@ -11,7 +12,7 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="$PROJECT_ROOT/.logs"
 RESULTS_DIR="$PROJECT_ROOT/.artifacts/tests"
 UNITY_BIN="/opt/unity/Editor/Unity"
-CI_EXCLUDE="${CI_EXCLUDE:-!Endurance;!Device}"
+CI_EXCLUDE="${CI_EXCLUDE:-!Endurance;!Device;!Screenshots}"
 mkdir -p "$LOG_DIR" "$RESULTS_DIR"
 
 say()  { printf '  %s\n' "$*"; }
@@ -19,8 +20,8 @@ fail() { printf '  FAIL  %s\n' "$*" >&2; }
 
 job="${1:-}"
 case "$job" in
-  tests|release) ;;
-  *) echo "usage: $0 tests | release" >&2; exit 2 ;;
+  tests|release|shots) ;;
+  *) echo "usage: $0 tests | release | shots" >&2; exit 2 ;;
 esac
 
 command -v python3 >/dev/null 2>&1 || { apt-get update -qq >/dev/null && apt-get install -y -qq python3 >/dev/null; }
@@ -119,6 +120,26 @@ release() {
     return 1
   fi
   say "built $(basename "$aab"), $(stat -c %s "$aab") bytes"
+}
+
+shots() {
+  # Camera.Render needs a real graphics device: a virtual X display and Mesa's software GL, not -nographics.
+  if ! command -v xvfb-run >/dev/null 2>&1; then
+    apt-get update -qq >/dev/null && apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglu1-mesa >/dev/null
+  fi
+  local out="$PROJECT_ROOT/.artifacts/screens" status=0
+  rm -rf "$out"; mkdir -p "$out"
+  rm -f "$RESULTS_DIR/shots.xml"
+  xvfb-run -a -s "-screen 0 1920x1080x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT_ROOT" \
+    -logFile "$LOG_DIR/shots.log" -force-glcore -runTests -testPlatform PlayMode -testCategory Screenshots \
+    -testResults "$RESULTS_DIR/shots.xml"
+  summarise PlayMode-shots "$RESULTS_DIR/shots.xml" || status=1
+  if [ "$status" -ne 0 ] || [ -z "$(ls "$out" 2>/dev/null)" ]; then
+    grep -E "error CS|Exception|GfxDevice|OpenGL" "$LOG_DIR/shots.log" | sort -u | head -30
+    status=1
+  fi
+  ls -l "$out"
+  return "$status"
 }
 
 "$job"
