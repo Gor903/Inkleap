@@ -16,6 +16,9 @@ namespace Inkleap.Game
         public const float ThornHeight = 0.55f;
         public const float ThornSink = 0.04f;
 
+        public const float StoneCapThickness = 0.12f;
+        public const float StoneCapOverhang = 0.05f;
+
         public const float BeamAbove = 0.5f;
         public const float BeamThickness = 0.16f;
         public const float HangHeight = 0.5f;
@@ -41,6 +44,8 @@ namespace Inkleap.Game
 
         public const double StampReach = 0.1;
         public const float StampBody = 1.7f;
+        public const float StampRopeWidth = 0.06f;
+        public const float StampRopeLength = 8f;
         public const float StampShadowPad = 0.1f;
         public const float StampShadowHeight = 0.16f;
 
@@ -48,7 +53,6 @@ namespace Inkleap.Game
         public const float FogOutset = 0.3f;
         public const float FogTop = 5.5f;
         public const float FogBottom = -1.6f;
-        public const float FogEdgeWidth = 0.6f;
         public const int RippleRings = 3;
         public const float RippleBase = 0.15f;
         public const float RippleStep = 0.22f;

@@ -60,7 +60,7 @@ namespace Inkleap.Game
             _ringParts = new SpritePart[LandRipples];
             for (int i = 0; i < LandRipples; i++)
             {
-                _ringParts[i] = new SpritePart(ctx, transform, SpriteKeys.Ripple, ViewLayout.OrderFx);
+                _ringParts[i] = new SpritePart(ctx, transform, SpriteKeys.RingLand, ViewLayout.OrderFx);
                 _ringParts[i].Show(false);
             }
             _blot = new SpritePart(ctx, transform, SpriteKeys.Splat, ViewLayout.OrderBlot);

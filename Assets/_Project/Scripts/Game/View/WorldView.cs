@@ -84,6 +84,12 @@ namespace Inkleap.Game
                 fog.EnsureRipples(ripples);
             }
 
+            int hanging = 0;
+            foreach (var e in elements)
+                if (e.Kind == ElementKind.Ceil) hanging = Math.Max(hanging, CeilView.ThornsFor(e, _ctx.Physics.ThornWidth));
+            var ceils = _free[(int)ElementKind.Ceil];
+            for (int i = 0; i < _freeCount[(int)ElementKind.Ceil]; i++) ((CeilView)ceils[i]).EnsureThorns(hanging);
+
             var ground = ViewMath.GroundSpans(elements, level.Beats);
             _ground = new GroundItem[ground.Count];
             for (int i = 0; i < ground.Count; i++) _ground[i] = new GroundItem { Span = ground[i] };
@@ -163,6 +169,7 @@ namespace Inkleap.Game
                 fog.Level = sample.Level;
                 fog.EnsureRipples(sample.RippleCapacity);
             }
+            if (view is CeilView ceil && _freeCount[kind] > 0) ceil.EnsureThorns(((CeilView)_free[kind][0]).ThornCapacity);
             return view;
         }
 

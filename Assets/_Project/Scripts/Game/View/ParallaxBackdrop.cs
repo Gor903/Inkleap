@@ -5,8 +5,6 @@ namespace Inkleap.Game
     // Paper and moon fixed to the screen, three mountain bands and a mist band scrolling at the parallax factors.
     public sealed class ParallaxBackdrop : MonoBehaviour
     {
-        const float MoonAlpha = 0.43f;
-
         ViewContext _ctx;
         SpritePart _paper, _moon, _mist;
         SpritePart[] _layers;
@@ -17,8 +15,7 @@ namespace Inkleap.Game
         {
             _ctx = ctx;
             _paper = new SpritePart(ctx, transform, SpriteKeys.Paper, ViewLayout.OrderPaper);
-            _moon = new SpritePart(ctx, transform, SpriteKeys.EnsoGate, ViewLayout.OrderMoon);
-            _moon.Colour(WithAlpha(Palette.Ink3, MoonAlpha));
+            _moon = new SpritePart(ctx, transform, SpriteKeys.EnsoMoon, ViewLayout.OrderMoon);
             int n = SpriteKeys.Mountains.Length;
             _layers = new SpritePart[n];
             _tiles = new float[n];
@@ -68,12 +65,6 @@ namespace Inkleap.Game
             float phase = (float)(travel - System.Math.Floor(travel / tile) * tile);
             float width = _ctx.View.viewBeats + 2f * tile;
             part.Place(new Vector2(cx - phase + tile / 2f, bottom + height / 2f), new Vector2(width, height));
-        }
-
-        static Color WithAlpha(Color c, float a)
-        {
-            c.a = a;
-            return c;
         }
     }
 }

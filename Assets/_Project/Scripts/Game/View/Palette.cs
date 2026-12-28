@@ -27,28 +27,30 @@ namespace Inkleap.Game
             switch (key)
             {
                 case SpriteKeys.Paper: return Paper;
-                case SpriteKeys.GroundWash: return Color.Lerp(Paper, Ink3, 0.32f);
-                case SpriteKeys.Mountains1: return Color.Lerp(Paper, Ink3, 0.2f);
-                case SpriteKeys.Mountains2: return Color.Lerp(Paper, Ink3, 0.32f);
-                case SpriteKeys.Mountains3: return Color.Lerp(Paper, Ink3, 0.45f);
+                case SpriteKeys.GroundFill: return Color.Lerp(Paper, Ink3, 0.32f);
+                case SpriteKeys.MountainsFar: return Color.Lerp(Paper, Ink3, 0.2f);
+                case SpriteKeys.MountainsMid: return Color.Lerp(Paper, Ink3, 0.32f);
+                case SpriteKeys.MountainsNear: return Color.Lerp(Paper, Ink3, 0.45f);
                 case SpriteKeys.Mist: return WithAlpha(Paper, 0.6f);
                 case SpriteKeys.Fog: return WithAlpha(Color.Lerp(Paper, Color.white, 0.3f), 0.94f);
-                case SpriteKeys.FogEdge: return WithAlpha(Color.Lerp(Paper, Color.white, 0.3f), 0.6f);
                 case SpriteKeys.GapWash: return Ink2;
                 case SpriteKeys.GapEdgeL:
                 case SpriteKeys.GapEdgeR:
-                case SpriteKeys.Ticks:
+                case SpriteKeys.GroundTicks:
                 case SpriteKeys.Lotus:
-                case SpriteKeys.Plank:
-                case SpriteKeys.PlankCracked:
+                case SpriteKeys.PlankSolid:
+                case SpriteKeys.PlankCrack:
                 case SpriteKeys.Kite:
                 case SpriteKeys.Ripple:
+                case SpriteKeys.RingLand:
+                case SpriteKeys.StampRope:
                     return Ink2;
                 case SpriteKeys.Gust1:
                 case SpriteKeys.Gust2:
-                case SpriteKeys.Gust3:
+                case SpriteKeys.Gust0:
                     return WithAlpha(Ink3, 0.47f);
                 case SpriteKeys.StampShadow: return Ink;
+                case SpriteKeys.EnsoMoon: return WithAlpha(Ink3, 0.43f);
                 case SpriteKeys.Blossom:
                 case SpriteKeys.Splat:
                     return Red;
@@ -64,45 +66,62 @@ namespace Inkleap.Game
         }
     }
 
-    // Sprite names as the art generator writes them.
+    // Sprite names as the art generator writes them (Art/art-manifest.json).
     public static class SpriteKeys
     {
         public const string Pip = "pip";
         public const string PipBlink = "pip_blink";
-        public const string Thorn = "thorn";
-        public const string ThornHang = "thorn_hang";
+        public const string Thorn0 = "thorn_0";
+        public const string Thorn1 = "thorn_1";
+        public const string Thorn2 = "thorn_2";
+        public const string ThornDown0 = "thorn_down_0";
+        public const string ThornDown1 = "thorn_down_1";
         public const string GroundStroke = "ground_stroke";
-        public const string GroundWash = "ground_wash";
-        public const string Ticks = "ticks";
+        public const string GroundFill = "ground_fill";
+        public const string GroundTicks = "ground_ticks";
         public const string GapEdgeL = "gap_edge_l";
         public const string GapEdgeR = "gap_edge_r";
         public const string GapWash = "gap_wash";
-        public const string Stone = "stone";
+        public const string StoneTile = "stone_tile";
+        public const string StoneCap = "stone_cap";
         public const string Beam = "beam";
         public const string Lotus = "lotus";
-        public const string Plank = "plank";
-        public const string PlankCracked = "plank_cracked";
-        public const string Stamp = "stamp";
+        public const string PlankSolid = "plank_solid";
+        public const string PlankCrack = "plank_crack";
+        public const string StampBody = "stamp_body";
+        public const string StampRope = "stamp_rope";
         public const string StampShadow = "stamp_shadow";
         public const string Kite = "kite";
+        public const string Gust0 = "gust_0";
         public const string Gust1 = "gust_1";
         public const string Gust2 = "gust_2";
-        public const string Gust3 = "gust_3";
         public const string Fog = "fog";
-        public const string FogEdge = "fog_edge";
         public const string Ripple = "ripple";
+        public const string RingLand = "ring_land";
         public const string EnsoGate = "enso_gate";
+        public const string EnsoMoon = "enso_moon";
         public const string Blossom = "blossom";
         public const string Droplet = "droplet";
         public const string Splat = "splat";
         public const string TrailDot = "trail_dot";
-        public const string Mountains1 = "mountains_1";
-        public const string Mountains2 = "mountains_2";
-        public const string Mountains3 = "mountains_3";
+        public const string MountainsFar = "mountains_far";
+        public const string MountainsMid = "mountains_mid";
+        public const string MountainsNear = "mountains_near";
         public const string Mist = "mist";
         public const string Paper = "paper";
 
-        public static readonly string[] Gusts = { Gust1, Gust2, Gust3 };
-        public static readonly string[] Mountains = { Mountains1, Mountains2, Mountains3 };
+        public static readonly string[] Thorns = { Thorn0, Thorn1, Thorn2 };
+        public static readonly string[] ThornsDown = { ThornDown0, ThornDown1 };
+        public static readonly string[] Gusts = { Gust0, Gust1, Gust2 };
+        public static readonly string[] Mountains = { MountainsFar, MountainsMid, MountainsNear };
+
+        // Every key the run view asks for, so a test can hold them against the art manifest.
+        public static readonly string[] All =
+        {
+            Pip, PipBlink, Thorn0, Thorn1, Thorn2, ThornDown0, ThornDown1, GroundStroke, GroundFill, GroundTicks,
+            GapEdgeL, GapEdgeR, GapWash, StoneTile, StoneCap, Beam, Lotus, PlankSolid, PlankCrack, StampBody,
+            StampRope, StampShadow, Kite, Gust0, Gust1, Gust2, Fog, Ripple, RingLand, EnsoGate, EnsoMoon, Blossom,
+            Droplet, Splat, TrailDot, MountainsFar, MountainsMid, MountainsNear, Mist, Paper,
+        };
     }
 }

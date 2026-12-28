@@ -32,6 +32,24 @@ namespace Inkleap.Game
             Root.SetActive(on);
         }
 
+        protected static Sprite Lookup(ViewContext ctx, string key, out Color tint)
+        {
+            if (ctx.Sprites != null) return ctx.Sprites.Get(key, out tint);
+            tint = Palette.Fallback(key);
+            return SpriteLibrary.White;
+        }
+
+        protected static Sprite[] Lookup(ViewContext ctx, string[] keys, out Color[] tints)
+        {
+            var sprites = new Sprite[keys.Length];
+            tints = new Color[keys.Length];
+            for (int i = 0; i < keys.Length; i++) sprites[i] = Lookup(ctx, keys[i], out tints[i]);
+            return sprites;
+        }
+
+        // The same variant for the same element every try.
+        protected static int Pick(double x, int count) => (int)(ViewMath.Noise((int)Math.Round(x * 8), 0) * count);
+
         public static ElementView Create(ElementKind kind, ViewContext ctx)
         {
             switch (kind)
@@ -62,9 +80,9 @@ namespace Inkleap.Game
         {
             Root = new GameObject("ground");
             Root.transform.SetParent(ctx.Parent, false);
-            _wash = new SpritePart(ctx, Root.transform, SpriteKeys.GroundWash, ViewLayout.OrderGround, true);
+            _wash = new SpritePart(ctx, Root.transform, SpriteKeys.GroundFill, ViewLayout.OrderGround, true);
             _stroke = new SpritePart(ctx, Root.transform, SpriteKeys.GroundStroke, ViewLayout.OrderGround + 1, true);
-            _ticks = new SpritePart(ctx, Root.transform, SpriteKeys.Ticks, ViewLayout.OrderGround + 1, true);
+            _ticks = new SpritePart(ctx, Root.transform, SpriteKeys.GroundTicks, ViewLayout.OrderGround + 1, true);
             Root.SetActive(false);
         }
 
@@ -87,14 +105,19 @@ namespace Inkleap.Game
     public sealed class ThornView : ElementView
     {
         readonly SpritePart _thorn;
+        readonly Sprite[] _variants;
+        readonly Color[] _tints;
 
         public ThornView(ViewContext ctx) : base(ctx, "thorn")
         {
-            _thorn = new SpritePart(ctx, T, SpriteKeys.Thorn, ViewLayout.OrderElement);
+            _thorn = new SpritePart(ctx, T, SpriteKeys.Thorn0, ViewLayout.OrderElement);
+            _variants = Lookup(ctx, SpriteKeys.Thorns, out _tints);
         }
 
         public override void Bind(in Element e, int aux)
         {
+            int pick = Pick(e.X, _variants.Length);
+            _thorn.SetSprite(_variants[pick], _tints[pick]);
             float x = (float)e.X, y = (float)e.A - ViewLayout.ThornSink;
             _thorn.Place(x, y, x + (float)Ctx.Physics.ThornWidth, y + ViewLayout.ThornHeight);
         }
@@ -106,7 +129,7 @@ namespace Inkleap.Game
 
         public GapView(ViewContext ctx) : base(ctx, "gap")
         {
-            _wash = new SpritePart(ctx, T, SpriteKeys.GapWash, ViewLayout.OrderGap, true);
+            _wash = new SpritePart(ctx, T, SpriteKeys.GapWash, ViewLayout.OrderGap);
             _left = new SpritePart(ctx, T, SpriteKeys.GapEdgeL, ViewLayout.OrderGap + 1);
             _right = new SpritePart(ctx, T, SpriteKeys.GapEdgeR, ViewLayout.OrderGap + 1);
         }
@@ -122,31 +145,65 @@ namespace Inkleap.Game
 
     public sealed class BlockView : ElementView
     {
-        readonly SpritePart _stone;
+        readonly SpritePart _stone, _cap;
 
         public BlockView(ViewContext ctx) : base(ctx, "block")
         {
-            _stone = new SpritePart(ctx, T, SpriteKeys.Stone, ViewLayout.OrderElement, true);
+            _stone = new SpritePart(ctx, T, SpriteKeys.StoneTile, ViewLayout.OrderElement, true);
+            _cap = new SpritePart(ctx, T, SpriteKeys.StoneCap, ViewLayout.OrderElement + 1, true);
         }
 
-        public override void Bind(in Element e, int aux) => _stone.Place((float)e.X, 0f, (float)(e.X + e.A), (float)e.B);
+        public override void Bind(in Element e, int aux)
+        {
+            float a = (float)e.X, b = (float)(e.X + e.A), h = (float)e.B, cap = ViewLayout.StoneCapThickness / 2f;
+            _stone.Place(a, 0f, b, h);
+            _cap.Place(a - ViewLayout.StoneCapOverhang, h - cap, b + ViewLayout.StoneCapOverhang, h + cap);
+        }
     }
 
+    // A beam with one hanging thorn per half beat; thorns are made at load for the widest ceiling, so a bind never allocates.
     public sealed class CeilView : ElementView
     {
-        readonly SpritePart _beam, _thorns;
+        readonly SpritePart _beam;
+        readonly Sprite[] _variants;
+        readonly Color[] _tints;
+        SpritePart[] _thorns = new SpritePart[0];
 
         public CeilView(ViewContext ctx) : base(ctx, "ceil")
         {
-            _thorns = new SpritePart(ctx, T, SpriteKeys.ThornHang, ViewLayout.OrderElement, true);
             _beam = new SpritePart(ctx, T, SpriteKeys.Beam, ViewLayout.OrderElement + 1, true);
+            _variants = Lookup(ctx, SpriteKeys.ThornsDown, out _tints);
+        }
+
+        public int ThornCapacity => _thorns.Length;
+
+        public static int ThornsFor(in Element e, double thornWidth) => (int)Math.Round(e.A / thornWidth);
+
+        public void EnsureThorns(int count)
+        {
+            if (count <= _thorns.Length) return;
+            var thorns = new SpritePart[count];
+            Array.Copy(_thorns, thorns, _thorns.Length);
+            for (int i = _thorns.Length; i < count; i++)
+                thorns[i] = new SpritePart(Ctx, T, SpriteKeys.ThornDown0, ViewLayout.OrderElement);
+            _thorns = thorns;
         }
 
         public override void Bind(in Element e, int aux)
         {
             float a = (float)e.X, b = (float)(e.X + e.A), y = (float)e.B, beam = y + ViewLayout.BeamAbove;
             _beam.Place(a, beam - ViewLayout.BeamThickness / 2f, b, beam + ViewLayout.BeamThickness / 2f);
-            _thorns.Place(a, beam - ViewLayout.HangHeight, b, beam);
+            float w = (float)Ctx.Physics.ThornWidth;
+            int n = Math.Min(ThornsFor(e, Ctx.Physics.ThornWidth), _thorns.Length);
+            for (int k = 0; k < _thorns.Length; k++)
+            {
+                var thorn = _thorns[k];
+                thorn.Show(k < n);
+                if (k >= n) continue;
+                int pick = Pick(e.X + k, _variants.Length);
+                thorn.SetSprite(_variants[pick], _tints[pick]);
+                thorn.Place(a + k * w, beam - ViewLayout.HangHeight, a + (k + 1) * w, beam);
+            }
         }
     }
 
@@ -163,16 +220,9 @@ namespace Inkleap.Game
 
         public PlankView(ViewContext ctx) : base(ctx, "plank")
         {
-            _plank = new SpritePart(ctx, T, SpriteKeys.Plank, ViewLayout.OrderElement);
-            _whole = Lookup(ctx, SpriteKeys.Plank, out _wholeTint);
-            _cracked = Lookup(ctx, SpriteKeys.PlankCracked, out _crackedTint);
-        }
-
-        static Sprite Lookup(ViewContext ctx, string key, out Color tint)
-        {
-            if (ctx.Sprites != null) return ctx.Sprites.Get(key, out tint);
-            tint = Palette.Fallback(key);
-            return SpriteLibrary.White;
+            _plank = new SpritePart(ctx, T, SpriteKeys.PlankSolid, ViewLayout.OrderElement);
+            _whole = Lookup(ctx, SpriteKeys.PlankSolid, out _wholeTint);
+            _cracked = Lookup(ctx, SpriteKeys.PlankCrack, out _crackedTint);
         }
 
         public override void Bind(in Element e, int aux)
@@ -277,14 +327,15 @@ namespace Inkleap.Game
     // The seal falls eased onto its press beat, holds low for the press, then rises; its shadow darkens as it nears.
     public sealed class StampView : ElementView
     {
-        readonly SpritePart _stamp, _shadow;
+        readonly SpritePart _stamp, _rope, _shadow;
         double _down;
         float _a, _b;
 
         public StampView(ViewContext ctx) : base(ctx, "stamp")
         {
             _shadow = new SpritePart(ctx, T, SpriteKeys.StampShadow, ViewLayout.OrderElement - 1);
-            _stamp = new SpritePart(ctx, T, SpriteKeys.Stamp, ViewLayout.OrderElement + 1);
+            _stamp = new SpritePart(ctx, T, SpriteKeys.StampBody, ViewLayout.OrderElement + 1);
+            _rope = new SpritePart(ctx, T, SpriteKeys.StampRope, ViewLayout.OrderElement, true);
         }
 
         public override void Bind(in Element e, int aux)
@@ -300,7 +351,9 @@ namespace Inkleap.Game
         {
             var v = Ctx.View;
             float bottom = (float)ViewMath.StampBottom(_down, beat, v, Ctx.Physics.StampPress);
-            _stamp.Place(_a, bottom, _b, bottom + ViewLayout.StampBody);
+            float top = bottom + ViewLayout.StampBody, mid = (_a + _b) / 2f, rope = ViewLayout.StampRopeWidth / 2f;
+            _stamp.Place(_a, bottom, _b, top);
+            _rope.Place(mid - rope, top, mid + rope, top + ViewLayout.StampRopeLength);
             _shadow.Alpha(ViewMath.StampShadowAlpha(_down, beat, v));
         }
     }
@@ -308,7 +361,7 @@ namespace Inkleap.Game
     // A wash that hides what is inside it; ripples on the ground give away each thorn and gap underneath.
     public sealed class FogView : ElementView
     {
-        readonly SpritePart _fog, _left, _right;
+        readonly SpritePart _fog;
         SpritePart[] _rings = new SpritePart[0];
         float[] _rippleX = new float[0];
         int _ripples;
@@ -316,8 +369,6 @@ namespace Inkleap.Game
         public FogView(ViewContext ctx) : base(ctx, "fog")
         {
             _fog = new SpritePart(ctx, T, SpriteKeys.Fog, ViewLayout.OrderFog);
-            _left = new SpritePart(ctx, T, SpriteKeys.FogEdge, ViewLayout.OrderFog);
-            _right = new SpritePart(ctx, T, SpriteKeys.FogEdge, ViewLayout.OrderFog);
         }
 
         public int RippleCapacity => _rippleX.Length;
@@ -356,11 +407,7 @@ namespace Inkleap.Game
         public override void Bind(in Element e, int aux)
         {
             float a = (float)e.X + ViewLayout.FogInset, b = (float)(e.X + e.A) - ViewLayout.FogOutset;
-            float w = ViewLayout.FogEdgeWidth;
             _fog.Place(a, ViewLayout.FogBottom, b, ViewLayout.FogTop);
-            _left.Place(a - w, ViewLayout.FogBottom, a, ViewLayout.FogTop);
-            // Reversed bounds mirror the edge sprite for the right side.
-            _right.Place(b + w, ViewLayout.FogBottom, b, ViewLayout.FogTop);
             _ripples = Level != null ? Math.Min(ObstaclesInside(e, Level, Ctx.Physics.ThornWidth, _rippleX), _rippleX.Length) : 0;
             for (int i = 0; i < _rings.Length; i++) _rings[i].Show(i < _ripples * ViewLayout.RippleRings);
         }
