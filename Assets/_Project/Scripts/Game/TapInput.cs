@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace Inkleap.Game
 {
@@ -16,11 +17,13 @@ namespace Inkleap.Game
         }
     }
 
-    // One tap source for pointer and space; each tap keeps the input system's own timestamp so latency calibration sees the real press time.
+    // One tap source for every finger, the mouse, a pen and space; each tap keeps the input system's own timestamp so latency calibration sees the real press time.
     [ExecuteAlways]
     public sealed class TapInput : MonoBehaviour
     {
-        const string PointerPress = "<Pointer>/press";
+        const string FingerPress = "<Touchscreen>/touch*/press";
+        const string MousePress = "<Mouse>/leftButton";
+        const string PenPress = "<Pen>/tip";
         const string SpaceKey = "<Keyboard>/space";
 
         [SerializeField] int capacity = 16;
@@ -38,8 +41,11 @@ namespace Inkleap.Game
             if (_queue == null || _queue.Length != capacity) _queue = new TapEvent[capacity];
             _head = 0;
             _count = 0;
-            _action = new InputAction("Tap", InputActionType.Button);
-            _action.AddBinding(PointerPress);
+            // Pass-through reports every control on its own, so a finger going down while another is held still fires.
+            _action = new InputAction("Tap", InputActionType.PassThrough);
+            _action.AddBinding(FingerPress);
+            _action.AddBinding(MousePress);
+            _action.AddBinding(PenPress);
             _action.AddBinding(SpaceKey);
             _action.performed += OnPerformed;
             _action.Enable();
@@ -84,8 +90,11 @@ namespace Inkleap.Game
 
         void OnPerformed(InputAction.CallbackContext ctx)
         {
+            // Pass-through also reports the release; only the press is a tap.
+            if (!ctx.ReadValueAsButton()) return;
+            if (ctx.control.parent is TouchControl finger) Enqueue(ctx.time, finger.position.ReadValue());
+            else if (ctx.control.device is Pointer pointer) Enqueue(ctx.time, pointer.position.ReadValue());
             // A key has no position, so it can never land on a button.
-            if (ctx.control.device is Pointer pointer) Enqueue(ctx.time, pointer.position.ReadValue());
             else EnqueueUnblocked(ctx.time);
         }
 

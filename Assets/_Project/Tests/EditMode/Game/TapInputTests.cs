@@ -94,6 +94,57 @@ namespace Inkleap.Tests.Game
         }
 
         [Test]
+        public void SecondFinger_WhileTheFirstIsHeld_QueuesItsOwnTap()
+        {
+            InputSystem.AddDevice<Touchscreen>();
+            BeginTouch(1, Far);
+            Assert.IsTrue(input.TryDequeue(out _), "the first finger's tap");
+
+            BeginTouch(2, Centre);
+
+            Assert.IsTrue(input.TryDequeue(out TapEvent tap), "a second finger down while the first is held is a tap too");
+            Assert.AreEqual(Centre.x, tap.ScreenPosition.x, 1e-3f);
+            Assert.AreEqual(Centre.y, tap.ScreenPosition.y, 1e-3f);
+            Assert.IsFalse(input.TryDequeue(out _), "one press, one tap");
+        }
+
+        [Test]
+        public void TouchLift_QueuesNothing()
+        {
+            InputSystem.AddDevice<Touchscreen>();
+            BeginTouch(1, Far);
+            input.Clear();
+
+            EndTouch(1, Far);
+
+            Assert.IsFalse(input.TryDequeue(out _));
+        }
+
+        [Test]
+        public void SecondFinger_OnABlocker_IsIgnored_WhileTheFirstStillCounts()
+        {
+            InputSystem.AddDevice<Touchscreen>();
+            input.RegisterBlocker((RectTransform)pause.transform);
+            BeginTouch(1, Far);
+            BeginTouch(2, Centre);
+
+            Assert.IsTrue(input.TryDequeue(out TapEvent tap));
+            Assert.AreEqual(Far.x, tap.ScreenPosition.x, 1e-3f);
+            Assert.IsFalse(input.TryDequeue(out _), "the finger on the pause button is not a leap");
+        }
+
+        [Test]
+        public void MouseRelease_QueuesNothing()
+        {
+            Set(mouse.position, Far);
+            Press(mouse.leftButton);
+            input.Clear();
+            Release(mouse.leftButton);
+
+            Assert.IsFalse(input.TryDequeue(out _));
+        }
+
+        [Test]
         public void Taps_ComeOutInOrder_WithTheirTimestamps()
         {
             input.Inject(1.5, Far);

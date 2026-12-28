@@ -45,6 +45,7 @@ namespace Inkleap.Game
         double _tryStartedAt;
         double _tryBestX;
         bool _firstTry;
+        bool _tryCounted;
         bool _awaitingAd;
         bool _booted;
 
@@ -177,6 +178,24 @@ namespace Inkleap.Game
         {
             if (!_booted || !paused) return;
             if (router.Current == ScreenId.Game) PauseRun();
+            // Android may kill a backgrounded app without another word, so the try in hand is written now.
+            if (TryInHand) RecordCurrentTry(Math.Max(_tryBestX, Run.Sim.X));
+            Save.Save();
+        }
+
+        bool TryInHand => !_firstTry && Run.State != RunState.Idle && Run.State != RunState.Cleared;
+
+        // A try counted early, at an app pause, only raises its best when it really ends.
+        void RecordCurrentTry(double bestX)
+        {
+            Progress.RecordTry(LevelIndex, PercentOf(bestX), countTry: !_tryCounted);
+            _tryCounted = true;
+        }
+
+        void EndTry(double bestX)
+        {
+            RecordCurrentTry(bestX);
+            _tryCounted = false;
             Save.Save();
         }
 
@@ -227,6 +246,7 @@ namespace Inkleap.Game
             Run.Stop();
             LevelIndex = index;
             _firstTry = true;
+            _tryCounted = false;
             _tryBestX = 0;
             _awaitingAd = false;
             router.Show(ScreenId.Game);
@@ -313,11 +333,7 @@ namespace Inkleap.Game
         void OnTryStarted()
         {
             // The try that just ended is saved here, not at the death, so a continue keeps it the same try.
-            if (!_firstTry)
-            {
-                Progress.RecordTry(LevelIndex, PercentOf(_tryBestX));
-                Save.Save();
-            }
+            if (!_firstTry) EndTry(_tryBestX);
             _firstTry = false;
             _tryBestX = 0;
             _tryStartedAt = _clock.RealtimeNow;
@@ -334,7 +350,8 @@ namespace Inkleap.Game
         {
             bool assisted = Run.Session.Assisted;
             int mask = Run.Sim.Mask;
-            Progress.RecordClear(LevelIndex, SaveRules.MaxPercent, mask, assisted);
+            Progress.RecordClear(LevelIndex, SaveRules.MaxPercent, mask, assisted, countTry: !_tryCounted);
+            _tryCounted = false;
             Save.Save();
             sfx.Play(stampSound);
             hud.ContinueOffer.SetShown(false);
@@ -365,11 +382,7 @@ namespace Inkleap.Game
 
         void LeaveToLevels()
         {
-            if (Run.State != RunState.Idle && Run.State != RunState.Cleared)
-            {
-                Progress.RecordTry(LevelIndex, PercentOf(Math.Max(_tryBestX, Run.Sim.X)));
-                Save.Save();
-            }
+            if (Run.State != RunState.Idle && Run.State != RunState.Cleared) EndTry(Math.Max(_tryBestX, Run.Sim.X));
             Run.Stop();
             MaybeInterstitial(AdMoment.LeftLevelToMenu, ShowLevelSelect);
         }

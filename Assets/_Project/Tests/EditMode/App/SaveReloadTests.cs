@@ -1,3 +1,4 @@
+using System.Reflection;
 using Inkleap.Core;
 using Inkleap.Game;
 using NUnit.Framework;
@@ -83,6 +84,53 @@ namespace Inkleap.Tests.App
             app.OpenLevel(0);
             RunUntil(() => Run.State == RunState.Dead, "a second death");
             Assert.AreEqual(1, haptics.Buzzes);
+        }
+
+        // Android sends this before a kill it may never announce.
+        void AppPause(bool paused) =>
+            typeof(AppController).GetMethod("OnApplicationPause", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(app, new object[] { paused });
+
+        [Test]
+        public void ADeadTry_SurvivesAKillDuringTheDeath()
+        {
+            Boot();
+            app.OpenLevel(0);
+            RunUntil(() => Run.State == RunState.Dead, "a death");
+            AppPause(true);
+            Reload();
+            Assert.AreEqual(1, app.Progress.Tries(0), "the try that died before the kill is kept");
+            Assert.Greater(app.Progress.BestPercent(0), 0);
+        }
+
+        [Test]
+        public void ATryWrittenAtAppPause_IsNotCountedAgainAtTheRestart()
+        {
+            Boot();
+            app.OpenLevel(0);
+            RunUntil(() => Run.State == RunState.Dead, "a death");
+            AppPause(true);
+            AppPause(false);
+            app.Back();
+            RunUntil(() => Run.Try == 2, "the restart");
+            Assert.AreEqual(1, ReadSave().levels[0].tries);
+            RunUntil(() => Run.Try == 3, "the next restart");
+            Assert.AreEqual(2, ReadSave().levels[0].tries);
+        }
+
+        [Test]
+        public void ATryWrittenDuringTheContinueAd_IsNotCountedAgainAtTheClear()
+        {
+            ads.HoldRewarded = true;
+            Boot();
+            app.OpenLevel(0);
+            RunUntil(() => Run.ContinueOffered, "the continue offer");
+            Click(app.ContinueOffer.AcceptButton);
+            AppPause(true);
+            ads.PendingRewarded(true);
+            AppPause(false);
+            ClearLevel(0);
+            Assert.AreEqual(1, app.Progress.Tries(0));
+            Assert.AreEqual(1, ReadSave().levels[0].tries);
         }
     }
 }

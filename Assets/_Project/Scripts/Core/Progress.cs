@@ -36,19 +36,19 @@ namespace Inkleap.Core
         public int Tries(int level) => _data.levels[level].tries;
         public int Blossoms(int level) => Count(_data.levels[level].blossomMask);
 
-        // One finished try that did not clear.
-        public void RecordTry(int level, int percent)
+        // One finished try that did not clear; countTry false when it was already counted, before an app kill could lose it.
+        public void RecordTry(int level, int percent, bool countTry = true)
         {
             var l = _data.levels[level];
-            l.tries++;
+            if (countTry) l.tries++;
             if (percent > l.bestPercent) l.bestPercent = percent;
         }
 
         // Blossoms are kept only here, on a clear; a clean clear removes the assisted mark for good.
-        public void RecordClear(int level, int percent, int blossomMask, bool assisted)
+        public void RecordClear(int level, int percent, int blossomMask, bool assisted, bool countTry = true)
         {
             var l = _data.levels[level];
-            l.tries++;
+            if (countTry) l.tries++;
             bool stayedClean = l.cleared && !l.assisted;
             l.cleared = true;
             l.bestPercent = SaveRules.MaxPercent;

@@ -23,6 +23,34 @@ namespace Inkleap.Tests.Game
         }
     }
 
+    // Time passes between two reads of the DSP clock, as it does on a phone between the music's read and the run's.
+    public sealed class DriftingDspClock : IAudioClock
+    {
+        readonly double _driftPerRead;
+        double _dsp;
+
+        public DriftingDspClock(double realtime, double dsp, double driftPerRead)
+        {
+            RealtimeNow = realtime;
+            _dsp = dsp;
+            _driftPerRead = driftPerRead;
+        }
+
+        public double RealtimeNow { get; set; }
+
+        public double DspNow
+        {
+            get
+            {
+                double now = _dsp;
+                _dsp += _driftPerRead;
+                return now;
+            }
+        }
+
+        public double DspBase => _dsp;
+    }
+
     public class RunControllerTests : InputTestFixture
     {
         const double Frame = 1.0 / 60;
@@ -119,6 +147,84 @@ namespace Inkleap.Tests.Game
             RunFor(3.0);
             Assert.AreEqual(3.0 * level.Bpm / 60.0, run.SongBeat, 0.05);
             Assert.AreEqual(run.SongBeat, run.RenderX, config.physics.Step + 1e-6);
+        }
+
+        [Test]
+        public void RenderX_IsTheSongBeat_WhileRunning_NotAStepBehind()
+        {
+            run.Begin(level, null, 0);
+            Step(config.timing.leadSeconds);
+            for (int f = 0; f < 120; f++)
+            {
+                Step();
+                Assert.AreEqual(RunState.Running, run.State);
+                Assert.AreEqual(run.SongBeat, run.RenderX, 1e-9);
+            }
+        }
+
+        [Test]
+        public void RenderX_StopsAtTheDeath()
+        {
+            run.Begin(level, null, 0);
+            RunUntil(() => run.State == RunState.Dead);
+            Assert.AreEqual(run.Sim.X, run.RenderX, 1e-9);
+            RunFor(0.1);
+            Assert.AreEqual(run.Sim.X, run.RenderX, 1e-9);
+        }
+
+        [Test]
+        public void SongClock_IsAnchoredOnTheMusicsScheduledStart_NotASecondClockRead()
+        {
+            const double Drift = 0.1;
+            const double SongSeconds = 2.0;
+            var drifting = new DriftingDspClock(100.0, 40.0, Drift);
+            var musicHost = new GameObject("Music", typeof(AudioSource));
+            var music = musicHost.AddComponent<MusicPlayer>();
+            music.Clock = drifting;
+            var clip = AudioClip.Create("song", 44100 * 20, 1, 44100, false);
+            try
+            {
+                var withMusic = new RunController(config, input, drifting, music);
+                double dspBefore = drifting.DspBase;
+                withMusic.Begin(level, clip, 0);
+                // The music read the clock first, so its song second 0 is that read plus the lead.
+                double songZeroDsp = dspBefore + config.timing.leadSeconds;
+                double rt = drifting.RealtimeNow + config.timing.leadSeconds + SongSeconds;
+                withMusic.Tick(songZeroDsp + SongSeconds, rt);
+                Assert.AreEqual(level.Tempo.Beat(SongSeconds), withMusic.SongBeat, 1e-6);
+            }
+            finally
+            {
+                Object.DestroyImmediate(clip);
+                Object.DestroyImmediate(musicHost);
+            }
+        }
+
+        [Test]
+        public void CalibrationPlus100_HearsTheSongLater_AndCalibratedTapsStillClear()
+        {
+            run.CalibrationMs = 100;
+            run.Begin(level, null, 0);
+            Step(config.timing.leadSeconds);
+            RunFor(3.0);
+            Assert.AreEqual((3.0 - 0.1) * level.Bpm / 60.0, run.SongBeat, 0.05);
+
+            run.Restart();
+            PlayWithTaps(level.PlayTaps, () => run.State == RunState.Cleared);
+            Assert.AreEqual(0, deaths);
+            Assert.AreEqual(level.PlayTaps.Length, leaps);
+        }
+
+        [Test]
+        public void CalibrationPlus100_ATapOnTheUncalibratedBeat_LandsATenthOfASecondEarly()
+        {
+            run.CalibrationMs = 100;
+            run.Begin(level, null, 0);
+            double beat = level.PlayTaps[0];
+            double calibrated = run.RealtimeAtBeat(beat);
+            run.CalibrationMs = 0;
+            double raw = run.RealtimeAtBeat(beat);
+            Assert.AreEqual(0.1, calibrated - raw, 1e-9, "a +100 ms player's press for this beat arrives 100 ms later");
         }
 
         [Test]

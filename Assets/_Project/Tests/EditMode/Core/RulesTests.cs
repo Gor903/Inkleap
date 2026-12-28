@@ -110,6 +110,20 @@ namespace Inkleap.Tests.Core
         }
 
         [Test]
+        public void AnAlreadyCountedTry_RaisesTheBestWithoutCountingAgain()
+        {
+            var p = Fresh();
+            p.RecordTry(0, 20);
+            p.RecordTry(0, 45, countTry: false);
+            Assert.AreEqual(1, p.Tries(0));
+            Assert.AreEqual(45, p.BestPercent(0));
+
+            p.RecordClear(0, 100, 0b001, assisted: true, countTry: false);
+            Assert.AreEqual(1, p.Tries(0));
+            Assert.IsTrue(p.IsCleared(0));
+        }
+
+        [Test]
         public void BlossomsAreSavedOnClearOnlyAndAccumulate()
         {
             var p = Fresh();

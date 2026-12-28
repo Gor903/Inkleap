@@ -35,14 +35,33 @@ namespace Inkleap.Core
         public const string Paused = "Paused";
         const string Dot = " · ";
 
-        public static string Try(int n) => "try " + n;
+        // The HUD shows a try number every death; numbers above this are built on demand.
+        public const int CachedTries = 999;
+        const string TryPrefix = "try ";
+
+        static readonly string[] Percents = BuildPercents();
+        static readonly string[] Tries = new string[CachedTries + 1];
+
+        // Cached so the HUD can relabel every frame without garbage; filled the first time each try is reached.
+        public static string Try(int n)
+        {
+            if (n < 0 || n > CachedTries) return TryPrefix + n;
+            return Tries[n] ??= TryPrefix + n;
+        }
         public static string PlayLabel(int number, string name, int best) =>
             "Level " + number + Dot + name + (best > 0 ? Dot + BestPercent(best) : "");
         public static string ResultLine(int percent, int tries) => Percent(percent) + Dot + tries + (tries == 1 ? " try" : " tries");
         public static string CalibrationValue(int ms) => (ms > 0 ? "+" : "") + ms + " ms";
         public static string BlossomsLabel(int have, int max) => "blossoms " + BlossomTotal(have, max);
         public static string Bpm(double bpm) => Math.Round(bpm) + " bpm";
-        public static string Percent(int percent) => percent + "%";
+        public static string Percent(int percent) => percent >= 0 && percent <= SaveRules.MaxPercent ? Percents[percent] : percent + "%";
+
+        static string[] BuildPercents()
+        {
+            var all = new string[SaveRules.MaxPercent + 1];
+            for (int i = 0; i <= SaveRules.MaxPercent; i++) all[i] = i + "%";
+            return all;
+        }
         public static string NeedsBlossoms(int count) => count + " blossoms";
         public static string NodeStatus(bool unlocked, bool cleared, bool assisted, int best, double bpm)
         {

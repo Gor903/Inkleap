@@ -42,9 +42,14 @@ namespace Inkleap.Editor
             Scene scene = File.Exists(ScenePath)
                 ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
                 : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            string before = File.Exists(ScenePath) ? SceneDump.Of(scene) : null;
             Populate();
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
-            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Could not save " + ScenePath);
+            // Unity hands out new file IDs on every rebuild, so an unchanged scene is left as it is on disk.
+            if (before != SceneDump.Of(scene))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+                if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Could not save " + ScenePath);
+            }
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             LockLandscape();
             AssetDatabase.SaveAssets();

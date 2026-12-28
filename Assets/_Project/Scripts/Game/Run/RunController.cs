@@ -28,7 +28,8 @@ namespace Inkleap.Game
         double _segmentBeat;
         double _songBeat;
         double _frac;
-        double _prevX, _prevY;
+        double _prevY;
+        double _renderX;
         double _deathAt;
         double _pausedAt;
         double _lastRealtime;
@@ -51,7 +52,8 @@ namespace Inkleap.Game
         public RunSession Session { get; private set; }
         public int Try => _priorTries + (Session?.Try ?? 0);
         public double SongBeat => _songBeat;
-        public double RenderX => _prevX + (Sim.X - _prevX) * _frac;
+        // Pip moves one unit per beat, so the song beat is where it is drawn; only the height needs the step in between.
+        public double RenderX => _renderX;
         public double RenderY => _prevY + (Sim.Y - _prevY) * _frac;
         public double DeathBeat { get; private set; }
         public bool HasDeath { get; private set; }
@@ -127,7 +129,7 @@ namespace Inkleap.Game
             double resume = Session.UseContinue(DeathBeat);
             int bar = (int)Math.Round(resume / _config.physics.Step) / _stepsPerBar;
             Sim.Restore(_bars[bar]);
-            _prevX = Sim.X;
+            _renderX = Sim.X;
             _prevY = Sim.Y;
             _input.Clear();
             StartSegment(Sim.Time);
@@ -164,7 +166,7 @@ namespace Inkleap.Game
         void StartTry()
         {
             Sim.Reset();
-            _prevX = _prevY = 0;
+            _renderX = _prevY = 0;
             _frac = 0;
             _input.Clear();
             StartSegment(0);
@@ -177,8 +179,10 @@ namespace Inkleap.Game
             _segmentBeat = beat;
             double seconds = Level.Tempo.Seconds(beat);
             double lead = _config.timing.leadSeconds;
-            if (_music != null && _clip != null) _music.PlayScheduled(_clip, lead, seconds);
-            double rt = Clock.RealtimeNow, dsp = Clock.DspNow;
+            // The music's own scheduled start is the anchor; a second clock read would sit a little after it.
+            bool playing = _music != null && _clip != null;
+            double dsp = playing ? _music.PlayScheduled(_clip, lead, seconds) - lead : Clock.DspNow;
+            double rt = Clock.RealtimeNow;
             if (_song == null) _song = SongClock.Begin(_config.songClock, rt, dsp, lead - seconds);
             else _song.Restart(rt, dsp, lead - seconds);
             _lastRealtime = rt;
@@ -204,7 +208,6 @@ namespace Inkleap.Game
             {
                 int bar = Sim.StepIndex / _stepsPerBar;
                 if (Sim.StepIndex % _stepsPerBar == 0 && bar < _bars.Length) _bars[bar] = Sim.Snapshot();
-                _prevX = Sim.X;
                 _prevY = Sim.Y;
                 Sim.Step();
                 if (Sim.JustLeapt) Leapt?.Invoke();
@@ -212,6 +215,7 @@ namespace Inkleap.Game
                 if (Sim.JustLanded) Landed?.Invoke();
             }
             _frac = Math.Max(0, Math.Min(1, (_songBeat - Sim.Time) / step));
+            _renderX = Sim.IsOver ? Sim.X : Math.Min(_songBeat, World.EndStep * step);
 
             if (Sim.IsDead) Die(realtimeNow);
             else if (Sim.IsFinished)

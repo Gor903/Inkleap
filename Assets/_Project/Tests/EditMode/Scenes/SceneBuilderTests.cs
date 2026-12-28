@@ -105,6 +105,26 @@ namespace Inkleap.Tests.Scenes
         }
 
         [Test]
+        public void CommittedMainScene_MatchesWhatTheBuilderMakes()
+        {
+            string onDisk = SceneDump.Of(EditorSceneManager.OpenScene(SceneBuilder.ScenePath, OpenSceneMode.Single));
+            Scene fresh = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SceneBuilder.Populate();
+            string built = SceneDump.Of(fresh);
+            Assert.AreEqual(FirstDifference(onDisk, built), FirstDifference(built, onDisk), "Main.unity is stale; rebuild it with tools/bootstrap.sh setup");
+            Assert.AreEqual(onDisk, built);
+        }
+
+        // The first line where the two dumps part, so a stale scene names what changed rather than printing the whole dump.
+        static string FirstDifference(string a, string b)
+        {
+            string[] x = a.Split('\n'), y = b.Split('\n');
+            for (int i = 0; i < x.Length; i++)
+                if (i >= y.Length || x[i] != y[i]) return "line " + i + ": " + x[i];
+            return x.Length == y.Length ? "" : "line " + x.Length + ": <end>";
+        }
+
+        [Test]
         public void Orientation_IsLandscapeOnly()
         {
             Assert.AreEqual(UIOrientation.LandscapeLeft, PlayerSettings.defaultInterfaceOrientation);

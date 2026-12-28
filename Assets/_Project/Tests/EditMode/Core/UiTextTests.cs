@@ -28,6 +28,27 @@ namespace Inkleap.Tests.Core
         }
 
         [Test]
+        public void PercentAndTry_ReturnTheSameStringEachTime_SoTheHudNeverAllocates()
+        {
+            for (int p = 0; p <= 100; p++)
+            {
+                Assert.AreEqual(p + "%", Strings.Percent(p));
+                Assert.AreSame(Strings.Percent(p), Strings.Percent(p));
+            }
+            Assert.AreEqual("try 7", Strings.Try(7));
+            Assert.AreSame(Strings.Try(7), Strings.Try(7));
+            Assert.AreSame(Strings.Try(Strings.CachedTries), Strings.Try(Strings.CachedTries));
+        }
+
+        [Test]
+        public void PercentAndTry_OutsideTheCache_AreStillRight()
+        {
+            Assert.AreEqual("101%", Strings.Percent(101));
+            Assert.AreEqual("-1%", Strings.Percent(-1));
+            Assert.AreEqual("try " + (Strings.CachedTries + 1), Strings.Try(Strings.CachedTries + 1));
+        }
+
+        [Test]
         public void SmallLabels()
         {
             Assert.AreEqual("blossoms 7/30", Strings.BlossomsLabel(7, 30));
