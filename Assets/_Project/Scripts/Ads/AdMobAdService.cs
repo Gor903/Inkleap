@@ -71,7 +71,15 @@ namespace Inkleap.Ads
             }));
         }
 
-        public bool IsRewardedReady => rewarded != null && rewarded.CanShowAd();
+        public bool IsRewardedReady
+        {
+            get
+            {
+                // Nothing else retires a loaded ad that expired unshown, and the offer would stay hidden for good.
+                if (AdExpiry.Drop(ref rewarded, ad => ad.CanShowAd(), ad => ad.Destroy())) LoadRewarded();
+                return rewarded != null;
+            }
+        }
 
         public bool IsInterstitialReady => interstitial != null && interstitial.CanShowAd();
 
