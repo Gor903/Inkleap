@@ -77,6 +77,15 @@ namespace Inkleap.Tests.Game
         }
 
         [Test]
+        public void Fog_HidesTheElementsButNotPipItsTrailOrTheSplat_AsTheConceptDrawsPipLast()
+        {
+            Assert.Greater(ViewLayout.OrderFog, ViewLayout.OrderElement + 2, "blossoms and stamps show through");
+            Assert.Less(ViewLayout.OrderFog + 1, ViewLayout.OrderBlot, "ripples over the splat");
+            Assert.Less(ViewLayout.OrderFog, ViewLayout.OrderTrail);
+            Assert.Less(ViewLayout.OrderFog, ViewLayout.OrderPip);
+        }
+
+        [Test]
         public void SweepAfterWarmUp_AllocatesNothing()
         {
             var level = TestLevels.Load(10);

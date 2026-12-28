@@ -88,5 +88,17 @@ namespace Inkleap.Tests.Game
             Assert.AreEqual(0f, drawn.xMin, Tolerance);
             Assert.AreEqual(-1f, drawn.yMin, Tolerance);
         }
+    
+        [Test]
+        public void Sliced_WithASliceScale_DrawsItsBorderThatManyTimesWiderAtTheSameSize()
+        {
+            var part = new SpritePart(ctx, host.transform, SpriteKeys.Fog, 0, SpritePart.Tiling.Sliced) { SliceScale = 2.5f };
+            part.Place(0f, -1f, 7f, 5f);
+            Assert.AreEqual(2.5f, part.Transform.localScale.x, Tolerance);
+            Rect drawn = Drawn(part);
+            Assert.AreEqual(7f, drawn.width, Tolerance);
+            Assert.AreEqual(6f, drawn.height, Tolerance);
+            Assert.AreEqual(0f, drawn.xMin, Tolerance);
+        }
     }
 }

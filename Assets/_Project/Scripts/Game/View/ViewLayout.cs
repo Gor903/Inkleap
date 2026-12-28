@@ -57,6 +57,8 @@ namespace Inkleap.Game
         public const float FogOutset = 0.3f;
         public const float FogTop = 5.5f;
         public const float FogBottom = -1.6f;
+        // The fog sprite's soft border drawn this much wider, about the concept's 0.6 beat blur either side.
+        public const float FogEdgeScale = 2.5f;
         // The ripple sprite already holds the three rings, outermost 0.59 beats out, so one part per obstacle grows as a whole.
         public const int RippleRings = 1;
         public const float RippleWidth = 1.5f;
@@ -102,11 +104,12 @@ namespace Inkleap.Game
         public const int OrderGround = 0;
         public const int OrderGap = 2;
         public const int OrderElement = 10;
+        // Under Pip, its trail and the splat: the concept draws Pip after the fog.
+        public const int OrderFog = 13;
         public const int OrderBlot = 15;
         public const int OrderTrail = 18;
         public const int OrderPip = 20;
         public const int OrderFx = 30;
-        public const int OrderFog = 40;
         public const int OrderFade = 45;
     }
 }

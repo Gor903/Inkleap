@@ -43,6 +43,9 @@ namespace Inkleap.Game
         public Color Tint => _tint;
         public Vector2 Pivot => _pivot;
 
+        // A sliced sprite drawn at this scale keeps its border this many times its own width, for a softer edge.
+        public float SliceScale { get; set; } = 1f;
+
         public SpritePart(ViewContext ctx, Transform parent, string key, int order, Tiling tiling = Tiling.None)
         {
             var go = new GameObject(key);
@@ -84,7 +87,12 @@ namespace Inkleap.Game
         {
             Vector2 offset = new Vector2((0.5f - _pivot.x) * size.x, (0.5f - _pivot.y) * size.y);
             Transform.localPosition = centre - offset;
-            if (_tiling == Tiling.XY || _tiling == Tiling.Sliced)
+            if (_tiling == Tiling.Sliced)
+            {
+                Renderer.size = size / SliceScale;
+                Transform.localScale = new Vector3(SliceScale, SliceScale, 1f);
+            }
+            else if (_tiling == Tiling.XY)
             {
                 Renderer.size = size;
                 Transform.localScale = Vector3.one;

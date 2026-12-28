@@ -376,7 +376,7 @@ namespace Inkleap.Game
 
         public FogView(ViewContext ctx) : base(ctx, "fog")
         {
-            _fog = new SpritePart(ctx, T, SpriteKeys.Fog, ViewLayout.OrderFog, SpritePart.Tiling.Sliced);
+            _fog = new SpritePart(ctx, T, SpriteKeys.Fog, ViewLayout.OrderFog, SpritePart.Tiling.Sliced) { SliceScale = ViewLayout.FogEdgeScale };
         }
 
         public int RippleCapacity => _rippleX.Length;

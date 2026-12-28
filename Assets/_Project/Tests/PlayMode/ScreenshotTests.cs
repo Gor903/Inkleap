@@ -21,6 +21,8 @@ namespace Inkleap.Tests.PlayMode
         const double SealBeat = 10.45;
         const double FogBeat = 25.3;
         const int ClearedForBeats = 8;
+        // Storyboard frame 7: the enso gate stands about this far ahead of Pip.
+        const double GateLead = 1.2;
 
         RenderTexture rt;
         string outDir;
@@ -72,17 +74,18 @@ namespace Inkleap.Tests.PlayMode
 
         [UnityTest]
         public IEnumerator ConceptBeats(
-            [Values("08-gameplay-lotus", "09-gameplay-seal", "10-gameplay-fog")] string shot)
+            [Values("08-gameplay-lotus", "09-gameplay-seal", "10-gameplay-fog", "12-gameplay-gate")] string shot)
         {
             Prepare();
-            int level = shot.Contains("lotus") ? 4 : shot.Contains("seal") ? 8 : 9;
-            double beat = level == 4 ? LotusBeat : level == 8 ? SealBeat : FogBeat;
+            int level = shot.Contains("lotus") ? 4 : shot.Contains("seal") ? 8 : shot.Contains("fog") ? 9 : 1;
+            double beat = level == 4 ? LotusBeat : level == 8 ? SealBeat : level == 9 ? FogBeat : 0;
             yield return Boot(seed: d =>
             {
                 for (int i = 0; i < ClearedForBeats; i++) d.levels[i].cleared = true;
             });
             yield return Click(app.Menu.LevelsButton);
             yield return Click(app.LevelSelect.Nodes[level - 1].Button);
+            if (level == 1) beat = app.Levels[0].Beats - GateLead;
             yield return PlayByTouch(app.Levels[level - 1].BlossomTaps, () => Run.Sim.Time >= beat, "beat " + beat + " of level " + level);
             yield return Shoot(shot);
         }
