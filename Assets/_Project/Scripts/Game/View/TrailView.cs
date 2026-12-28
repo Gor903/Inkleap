@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Inkleap.Game
 {
-    // Ink dots left behind Pip at fixed beat spacing, fading with age, in the chosen trail's tint.
+    // Ink dots left behind Pip at fixed beat spacing, Pip red fading with age into the chosen trail's tint.
     public sealed class TrailView : MonoBehaviour
     {
         ViewContext _ctx;
@@ -65,9 +65,7 @@ namespace Inkleap.Game
                 float size = ViewLayout.TrailDotSize * (1f - ViewLayout.TrailShrink * age);
                 dot.Show(true);
                 dot.Place(p, new Vector2(size, size));
-                Color c = _tint;
-                c.a *= 1f - age;
-                dot.Colour(c);
+                dot.Colour(ViewMath.TrailColour(_tint, age));
             }
         }
     }

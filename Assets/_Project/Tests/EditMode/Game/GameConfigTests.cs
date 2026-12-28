@@ -81,7 +81,7 @@ namespace Inkleap.Tests.Game
             Assert.AreEqual(0.74f, v.groundFraction, 1e-6f);
             Assert.AreEqual(2.5f, v.liftLow, 1e-6f);
             Assert.AreEqual(6f, v.liftHigh, 1e-6f);
-            CollectionAssert.AreEqual(new[] { 0.1f, 0.25f, 0.45f }, v.parallax);
+            CollectionAssert.AreEqual(new[] { 0.15f, 0.35f, 0.55f }, v.parallax);
             Assert.AreEqual(0.75f, v.squash, 1e-6f);
             Assert.AreEqual(1.25f, v.stretch, 1e-6f);
             Assert.AreEqual(0.12f, v.squashSeconds, 1e-6f);

@@ -73,16 +73,19 @@ namespace Inkleap.Game
     public sealed class GroundView
     {
         public readonly GameObject Root;
-        readonly SpritePart _stroke, _wash, _ticks;
+        readonly SpritePart _stroke, _wash, _ticks, _leadTicks;
         bool _active;
 
         public GroundView(ViewContext ctx)
         {
             Root = new GameObject("ground");
             Root.transform.SetParent(ctx.Parent, false);
-            _wash = new SpritePart(ctx, Root.transform, SpriteKeys.GroundFill, ViewLayout.OrderGround, true);
-            _stroke = new SpritePart(ctx, Root.transform, SpriteKeys.GroundStroke, ViewLayout.OrderGround + 1, true);
-            _ticks = new SpritePart(ctx, Root.transform, SpriteKeys.GroundTicks, ViewLayout.OrderGround + 1, true);
+            _wash = new SpritePart(ctx, Root.transform, SpriteKeys.GroundFill, ViewLayout.OrderGround, SpritePart.Tiling.XY);
+            _stroke = new SpritePart(ctx, Root.transform, SpriteKeys.GroundStroke, ViewLayout.OrderGround + 1, SpritePart.Tiling.X);
+            _ticks = new SpritePart(ctx, Root.transform, SpriteKeys.GroundTicks, ViewLayout.OrderGround + 1, SpritePart.Tiling.X);
+            // Mirrored about its pivot, so it repeats leftward from the first bar line back to the span's start.
+            _leadTicks = new SpritePart(ctx, Root.transform, SpriteKeys.GroundTicks, ViewLayout.OrderGround + 1, SpritePart.Tiling.X);
+            _leadTicks.Renderer.flipX = true;
             Root.SetActive(false);
         }
 
@@ -90,8 +93,13 @@ namespace Inkleap.Game
         {
             float a = (float)span.A, b = (float)span.B;
             _wash.Place(a, -ViewLayout.GroundWashDepth, b, 0f);
-            _stroke.Place(a, -ViewLayout.GroundStroke / 2f, b, ViewLayout.GroundStroke / 2f);
-            _ticks.Place(a, ViewLayout.TickTop - ViewLayout.TickHeight, b, ViewLayout.TickTop);
+            float stroke = ViewLayout.GroundStrokeBand / 2f;
+            _stroke.Place(a, ViewLayout.GroundStrokeCentre - stroke, b, ViewLayout.GroundStrokeCentre + stroke);
+            float origin = (float)ViewMath.TickOrigin(span.A, span.B);
+            float bottom = ViewLayout.TickBandTop - ViewLayout.TickBand, top = ViewLayout.TickBandTop;
+            _ticks.Place(origin, bottom, b, top);
+            _leadTicks.Show(origin > a);
+            if (origin > a) _leadTicks.Place(new Vector2(origin + (origin - a) / 2f, (bottom + top) / 2f), new Vector2(origin - a, top - bottom));
         }
 
         public void SetActive(bool on)
@@ -149,13 +157,13 @@ namespace Inkleap.Game
 
         public BlockView(ViewContext ctx) : base(ctx, "block")
         {
-            _stone = new SpritePart(ctx, T, SpriteKeys.StoneTile, ViewLayout.OrderElement, true);
-            _cap = new SpritePart(ctx, T, SpriteKeys.StoneCap, ViewLayout.OrderElement + 1, true);
+            _stone = new SpritePart(ctx, T, SpriteKeys.StoneTile, ViewLayout.OrderElement, SpritePart.Tiling.XY);
+            _cap = new SpritePart(ctx, T, SpriteKeys.StoneCap, ViewLayout.OrderElement + 1, SpritePart.Tiling.X);
         }
 
         public override void Bind(in Element e, int aux)
         {
-            float a = (float)e.X, b = (float)(e.X + e.A), h = (float)e.B, cap = ViewLayout.StoneCapThickness / 2f;
+            float a = (float)e.X, b = (float)(e.X + e.A), h = (float)e.B, cap = ViewLayout.StoneCapBand / 2f;
             _stone.Place(a, 0f, b, h);
             _cap.Place(a - ViewLayout.StoneCapOverhang, h - cap, b + ViewLayout.StoneCapOverhang, h + cap);
         }
@@ -171,7 +179,7 @@ namespace Inkleap.Game
 
         public CeilView(ViewContext ctx) : base(ctx, "ceil")
         {
-            _beam = new SpritePart(ctx, T, SpriteKeys.Beam, ViewLayout.OrderElement + 1, true);
+            _beam = new SpritePart(ctx, T, SpriteKeys.Beam, ViewLayout.OrderElement + 1, SpritePart.Tiling.X);
             _variants = Lookup(ctx, SpriteKeys.ThornsDown, out _tints);
         }
 
@@ -192,7 +200,7 @@ namespace Inkleap.Game
         public override void Bind(in Element e, int aux)
         {
             float a = (float)e.X, b = (float)(e.X + e.A), y = (float)e.B, beam = y + ViewLayout.BeamAbove;
-            _beam.Place(a, beam - ViewLayout.BeamThickness / 2f, b, beam + ViewLayout.BeamThickness / 2f);
+            _beam.Place(a, beam - ViewLayout.BeamBand / 2f, b, beam + ViewLayout.BeamBand / 2f);
             float w = (float)Ctx.Physics.ThornWidth;
             int n = Math.Min(ThornsFor(e, Ctx.Physics.ThornWidth), _thorns.Length);
             for (int k = 0; k < _thorns.Length; k++)
@@ -335,7 +343,7 @@ namespace Inkleap.Game
         {
             _shadow = new SpritePart(ctx, T, SpriteKeys.StampShadow, ViewLayout.OrderElement - 1);
             _stamp = new SpritePart(ctx, T, SpriteKeys.StampBody, ViewLayout.OrderElement + 1);
-            _rope = new SpritePart(ctx, T, SpriteKeys.StampRope, ViewLayout.OrderElement, true);
+            _rope = new SpritePart(ctx, T, SpriteKeys.StampRope, ViewLayout.OrderElement, SpritePart.Tiling.Y);
         }
 
         public override void Bind(in Element e, int aux)
@@ -351,7 +359,7 @@ namespace Inkleap.Game
         {
             var v = Ctx.View;
             float bottom = (float)ViewMath.StampBottom(_down, beat, v, Ctx.Physics.StampPress);
-            float top = bottom + ViewLayout.StampBody, mid = (_a + _b) / 2f, rope = ViewLayout.StampRopeWidth / 2f;
+            float top = bottom + ViewLayout.StampBody, mid = (_a + _b) / 2f, rope = ViewLayout.StampRopeBand / 2f;
             _stamp.Place(_a, bottom, _b, top);
             _rope.Place(mid - rope, top, mid + rope, top + ViewLayout.StampRopeLength);
             _shadow.Alpha(ViewMath.StampShadowAlpha(_down, beat, v));

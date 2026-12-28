@@ -320,9 +320,10 @@ def _(img, k, ox, oy):
     ink.splat(img, 320 * k, 224 * k, 62 * k, seed=3, t=1.0)
 
 
+# White so the run tints it: Pip red at the head fading into the chosen trail's ink.
 @sprite("trail_dot", "Fx", 48, 48)
 def _(img, k, ox, oy):
-    D(img).ellipse([8 * k, 8 * k, 40 * k, 40 * k], fill=RED + (OPAQUE,))
+    D(img).ellipse([8 * k, 8 * k, 40 * k, 40 * k], fill=(OPAQUE, OPAQUE, OPAQUE, OPAQUE))
 
 
 @sprite("trail_dot_grey", "Fx", 48, 48)

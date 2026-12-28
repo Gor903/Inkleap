@@ -20,6 +20,7 @@ namespace Inkleap.Game
         public CameraRig CameraRig { get; private set; }
         public ParallaxBackdrop Backdrop { get; private set; }
         public EndGate Gate { get; private set; }
+        public DeathFade Fade { get; private set; }
         public bool AutoTick { get; set; } = true;
 
         public IAudioClock Clock
@@ -61,6 +62,7 @@ namespace Inkleap.Game
             Trail = Child<TrailView>("Trail");
             Pip = Child<PipView>("Pip");
             Fx = Child<FxPool>("Fx");
+            Fade = Child<DeathFade>("Fade");
 
             Backdrop.Setup(new ViewContext(sprites, material, config, Backdrop.transform));
             World.Setup(sprites, material, config);
@@ -68,6 +70,7 @@ namespace Inkleap.Game
             Trail.Setup(new ViewContext(sprites, material, config, Trail.transform));
             Pip.Setup(new ViewContext(sprites, material, config, Pip.transform));
             Fx.Setup(new ViewContext(sprites, material, config, Fx.transform));
+            Fade.Setup(new ViewContext(sprites, material, config, Fade.transform));
 
             CameraRig = camera.GetComponent<CameraRig>();
             if (CameraRig == null) CameraRig = camera.gameObject.AddComponent<CameraRig>();
@@ -116,6 +119,7 @@ namespace Inkleap.Game
             Backdrop.Sync(cameraX, CameraRig.Lift, CameraRig.Aspect);
             World.Sync(cameraX, run.RenderX, run.Sim.Mask);
             Gate.Sync(cameraX);
+            Fade.Sync(run, cameraX, CameraRig.Lift, CameraRig.Aspect);
         }
 
         Vector2 Feet => new Vector2((float)Controller.Sim.X, (float)Controller.Sim.Y);
@@ -124,6 +128,7 @@ namespace Inkleap.Game
         {
             Trail.Clear();
             Pip.ResetPose();
+            Fade.Clear();
         }
 
         void OnLeapt()

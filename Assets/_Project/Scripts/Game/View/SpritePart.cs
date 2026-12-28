@@ -27,10 +27,13 @@ namespace Inkleap.Game
     // One SpriteRenderer on its own child, placed and sized in beats whatever the source sprite's pixel size and pivot.
     public sealed class SpritePart
     {
+        // Which way the sprite repeats; a strip tiled one way is scaled to fill the other, so it is one tile across it.
+        public enum Tiling { None, X, Y, XY }
+
         public readonly Transform Transform;
         public readonly SpriteRenderer Renderer;
 
-        readonly bool _tiled;
+        readonly Tiling _tiling;
         Sprite _sprite;
         Color _tint;
         Vector2 _spriteSize;
@@ -39,7 +42,7 @@ namespace Inkleap.Game
 
         public Color Tint => _tint;
 
-        public SpritePart(ViewContext ctx, Transform parent, string key, int order, bool tiled = false)
+        public SpritePart(ViewContext ctx, Transform parent, string key, int order, Tiling tiling = Tiling.None)
         {
             var go = new GameObject(key);
             Transform = go.transform;
@@ -47,8 +50,8 @@ namespace Inkleap.Game
             Renderer = go.AddComponent<SpriteRenderer>();
             if (ctx.Material != null) Renderer.sharedMaterial = ctx.Material;
             Renderer.sortingOrder = order;
-            _tiled = tiled;
-            if (tiled)
+            _tiling = tiling;
+            if (tiling != Tiling.None)
             {
                 Renderer.drawMode = SpriteDrawMode.Tiled;
                 Renderer.tileMode = SpriteTileMode.Continuous;
@@ -79,10 +82,22 @@ namespace Inkleap.Game
         {
             Vector2 offset = new Vector2((0.5f - _pivot.x) * size.x, (0.5f - _pivot.y) * size.y);
             Transform.localPosition = centre - offset;
-            if (_tiled)
+            if (_tiling == Tiling.XY)
             {
                 Renderer.size = size;
                 Transform.localScale = Vector3.one;
+            }
+            else if (_tiling == Tiling.X)
+            {
+                float s = size.y / _spriteSize.y;
+                Renderer.size = new Vector2(size.x / s, _spriteSize.y);
+                Transform.localScale = new Vector3(s, s, 1f);
+            }
+            else if (_tiling == Tiling.Y)
+            {
+                float s = size.x / _spriteSize.x;
+                Renderer.size = new Vector2(_spriteSize.x, size.y / s);
+                Transform.localScale = new Vector3(s, s, 1f);
             }
             else
             {

@@ -70,6 +70,13 @@ namespace Inkleap.Game
             return spans;
         }
 
+        // The tick strip repeats every bar from its left edge, so it starts on the span's first bar line; a span with none starts at a.
+        public static double TickOrigin(double a, double b)
+        {
+            double bar = Math.Ceiling(a / ViewLayout.TickBar) * ViewLayout.TickBar;
+            return bar < b ? bar : a;
+        }
+
         // Each item is in the window for camera x in [A - view - margin, B + margin]; the deepest overlap of those is the pool size.
         public static int MaxConcurrent(IReadOnlyList<BeatSpan> items, ViewTuning v)
         {
@@ -145,6 +152,24 @@ namespace Inkleap.Game
                 h ^= h >> 15;
                 return (h & 0xFFFFFF) / 16777216f;
             }
+        }
+
+        // Concept ink.trail: Pip red at the head mixing into the trail's own ink toward the tail, alpha falling with age.
+        public static UnityEngine.Color TrailColour(UnityEngine.Color tint, float age)
+        {
+            float u = 1f - UnityEngine.Mathf.Clamp01(age);
+            var c = UnityEngine.Color.Lerp(tint, Palette.Red, UnityEngine.Mathf.Pow(u, ViewLayout.TrailRedCurve));
+            c.a = UnityEngine.Mathf.Lerp(ViewLayout.TrailTailAlpha, ViewLayout.TrailHeadAlpha, u);
+            return c;
+        }
+
+        // Paper eased in over the fade after a death, smoothstep so it settles rather than snaps.
+        public static float DeathFade(double secondsDead, float fadeSeconds, float maxAlpha)
+        {
+            if (secondsDead <= 0) return 0f;
+            if (fadeSeconds <= 0f) return maxAlpha;
+            float t = UnityEngine.Mathf.Clamp01((float)(secondsDead / fadeSeconds));
+            return maxAlpha * t * t * (3f - 2f * t);
         }
 
         public static float StampShadowAlpha(double down, double t, ViewTuning v)

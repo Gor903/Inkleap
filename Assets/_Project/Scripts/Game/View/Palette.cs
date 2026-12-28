@@ -32,6 +32,7 @@ namespace Inkleap.Game
                 case SpriteKeys.MountainsMid: return Color.Lerp(Paper, Ink3, 0.32f);
                 case SpriteKeys.MountainsNear: return Color.Lerp(Paper, Ink3, 0.45f);
                 case SpriteKeys.Mist: return WithAlpha(Paper, 0.6f);
+                case SpriteKeys.Vignette: return Color.clear;
                 case SpriteKeys.Fog: return WithAlpha(Color.Lerp(Paper, Color.white, 0.3f), 0.94f);
                 case SpriteKeys.GapWash: return Ink2;
                 case SpriteKeys.GapEdgeL:
@@ -109,6 +110,7 @@ namespace Inkleap.Game
         public const string MountainsNear = "mountains_near";
         public const string Mist = "mist";
         public const string Paper = "paper";
+        public const string Vignette = "vignette";
 
         public static readonly string[] Thorns = { Thorn0, Thorn1, Thorn2 };
         public static readonly string[] ThornsDown = { ThornDown0, ThornDown1 };
@@ -121,7 +123,7 @@ namespace Inkleap.Game
             Pip, PipBlink, Thorn0, Thorn1, Thorn2, ThornDown0, ThornDown1, GroundStroke, GroundFill, GroundTicks,
             GapEdgeL, GapEdgeR, GapWash, StoneTile, StoneCap, Beam, Lotus, PlankSolid, PlankCrack, StampBody,
             StampRope, StampShadow, Kite, Gust0, Gust1, Gust2, Fog, Ripple, RingLand, EnsoGate, EnsoMoon, Blossom,
-            Droplet, Splat, TrailDot, MountainsFar, MountainsMid, MountainsNear, Mist, Paper,
+            Droplet, Splat, TrailDot, MountainsFar, MountainsMid, MountainsNear, Mist, Paper, Vignette,
         };
     }
 }

@@ -72,6 +72,15 @@ namespace Inkleap.Tests.Game
         }
 
         [Test]
+        public void TickOrigin_IsTheFirstBarLineInTheSpan_SoLongTicksFallOnTheBar()
+        {
+            Assert.AreEqual(-48, ViewMath.TickOrigin(-50, 12), Tolerance);
+            Assert.AreEqual(32, ViewMath.TickOrigin(28.8, 42), Tolerance);
+            Assert.AreEqual(8, ViewMath.TickOrigin(8, 20), Tolerance);
+            Assert.AreEqual(29, ViewMath.TickOrigin(29, 31.5), Tolerance, "no bar line inside: start of the span");
+        }
+
+        [Test]
         public void MaxConcurrent_CountsTheMostItemsOneWindowCanHold()
         {
             var items = new[] { new BeatSpan(0, 1), new BeatSpan(3, 4), new BeatSpan(30, 31) };

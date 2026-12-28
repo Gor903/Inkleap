@@ -5,10 +5,13 @@ namespace Inkleap.Game
     {
         public const double GroundLead = 50.0;
         public const double GroundTail = 40.0;
-        public const float GroundStroke = 0.2f;
+        // Strip sprites are placed at their drawn band (pixels / 256), so the brush inside keeps the concept's width.
+        public const float GroundStrokeBand = 0.375f;
+        public const float GroundStrokeCentre = -0.03f;
         public const float GroundWashDepth = 3f;
-        public const float TickTop = -0.12f;
-        public const float TickHeight = 0.28f;
+        public const float TickBandTop = -0.08f;
+        public const float TickBand = 0.375f;
+        public const int TickBar = 4;
 
         public const float GapEdgeWidth = 0.16f;
         public const float GapDepth = 3f;
@@ -16,11 +19,11 @@ namespace Inkleap.Game
         public const float ThornHeight = 0.55f;
         public const float ThornSink = 0.04f;
 
-        public const float StoneCapThickness = 0.12f;
+        public const float StoneCapBand = 0.25f;
         public const float StoneCapOverhang = 0.05f;
 
         public const float BeamAbove = 0.5f;
-        public const float BeamThickness = 0.16f;
+        public const float BeamBand = 0.25f;
         public const float HangHeight = 0.5f;
 
         public const float PlankInset = 0.04f;
@@ -44,7 +47,7 @@ namespace Inkleap.Game
 
         public const double StampReach = 0.1;
         public const float StampBody = 1.7f;
-        public const float StampRopeWidth = 0.06f;
+        public const float StampRopeBand = 0.125f;
         public const float StampRopeLength = 8f;
         public const float StampShadowPad = 0.1f;
         public const float StampShadowHeight = 0.16f;
@@ -69,18 +72,25 @@ namespace Inkleap.Game
         public const float TrailLift = 0.27f;
         public const float TrailDotSize = 0.29f;
         public const float TrailShrink = 0.6f;
+        public const float TrailHeadAlpha = 230f / 255f;
+        public const float TrailTailAlpha = 60f / 255f;
+        public const float TrailRedCurve = 1.5f;
         public const float DropletSize = 0.08f;
         public const float SplatSize = 0.65f;
         public const float LandRippleSize = 0.6f;
 
-        public const float MountainRise = 0.2f;
         public const float MoonX = 0.78f;
         public const float MoonY = 0.2f;
-        public const float MoonSize = 0.22f;
-        public static readonly float[] MountainHeights = { 2.4f, 3.0f, 3.6f };
-        public const float MistHeight = 1.2f;
+        public const float MoonSize = 0.31f;
+        // Bands stand on the ground and are sized so each sprite's ridge lands where scene.py draws that layer.
+        public const float MountainBottom = 0f;
+        public static readonly float[] MountainHeights = { 4.9f, 4.05f, 3.2f };
+        public const float MistCentre = 0.5f;
+        public const float MistHeight = 1.3f;
+        public const float FadeMargin = 2f;
 
         public const int OrderPaper = -100;
+        public const int OrderVignette = -95;
         public const int OrderMoon = -90;
         public const int OrderMountains = -80;
         public const int OrderMist = -60;
@@ -92,5 +102,6 @@ namespace Inkleap.Game
         public const int OrderPip = 20;
         public const int OrderFx = 30;
         public const int OrderFog = 40;
+        public const int OrderFade = 45;
     }
 }

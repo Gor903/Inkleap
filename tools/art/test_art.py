@@ -29,7 +29,7 @@ btn_stroke btn_red btn_grey progress_bg progress_fill best_marker node node_lock
 icon_pause icon_back icon_lock icon_check icon_restart icon_home icon_sound icon_music icon_vibrate icon_ads icon_app
 """.split()
 
-RED_ALLOWED = {"pip", "pip_blink", "droplet", "splat", "trail_dot", "seal_clear", "lotus", "stamp_body", "blossom",
+RED_ALLOWED = {"pip", "pip_blink", "droplet", "splat", "seal_clear", "lotus", "stamp_body", "blossom",
                "btn_red", "progress_fill", "icon_app"}
 
 

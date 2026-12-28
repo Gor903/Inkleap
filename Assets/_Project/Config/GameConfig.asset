@@ -57,9 +57,9 @@ MonoBehaviour:
     liftLow: 2.5
     liftHigh: 6
     parallax:
-    - 0.1
-    - 0.25
-    - 0.45
+    - 0.15
+    - 0.35
+    - 0.55
     squash: 0.75
     stretch: 1.25
     squashSeconds: 0.12
@@ -101,6 +101,7 @@ MonoBehaviour:
     fxGravity: 9
     landRippleSeconds: 0.35
     blotAlpha: 0.25
+    deathFadeAlpha: 0.6
   trailUnlocks: 00000000050000000a0000000f000000140000001e000000i
   calibration:
     minMs: -150

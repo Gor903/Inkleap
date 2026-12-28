@@ -30,7 +30,7 @@ namespace Inkleap.Game
         public float groundFraction = 0.74f;
         public float liftLow = 2.5f;
         public float liftHigh = 6f;
-        public float[] parallax = { 0.1f, 0.25f, 0.45f };
+        public float[] parallax = { 0.15f, 0.35f, 0.55f };
         public float squash = 0.75f;
         public float stretch = 1.25f;
         public float squashSeconds = 0.12f;
@@ -72,6 +72,7 @@ namespace Inkleap.Game
         public float fxGravity = 9f;
         public float landRippleSeconds = 0.35f;
         public float blotAlpha = 0.25f;
+        public float deathFadeAlpha = 0.6f;
     }
 
     // Screen timings and feedback strengths; layout lives with the scene builder.

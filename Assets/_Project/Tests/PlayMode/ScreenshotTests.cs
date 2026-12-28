@@ -16,6 +16,11 @@ namespace Inkleap.Tests.PlayMode
         const int Width = 1560;
         const int Height = 720;
         const double GameplayBeat = 30.0;
+        // The beats the concept's gameplay mockups are drawn at (mockups.py), so each has a counterpart.
+        const double LotusBeat = 25.6;
+        const double SealBeat = 10.45;
+        const double FogBeat = 25.3;
+        const int ClearedForBeats = 8;
 
         RenderTexture rt;
         string outDir;
@@ -23,11 +28,7 @@ namespace Inkleap.Tests.PlayMode
         [UnityTest]
         public IEnumerator BuiltScreens()
         {
-            Assume.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(GraphicsDeviceType.Null), "screenshots need a graphics device");
-            outDir = Path.Combine(Application.dataPath, "..", ".artifacts", "screens");
-            Directory.CreateDirectory(outDir);
-            rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
-
+            Prepare();
             yield return Boot(seed: d =>
             {
                 for (int i = 0; i < 3; i++)
@@ -67,6 +68,44 @@ namespace Inkleap.Tests.PlayMode
             yield return PlayByTouch(app.Levels[0].BlossomTaps, () => app.Router.Current == ScreenId.Results, "the results");
             for (int i = 0; i < 30; i++) yield return null;
             yield return Shoot("07-results");
+        }
+
+        [UnityTest]
+        public IEnumerator ConceptBeats(
+            [Values("08-gameplay-lotus", "09-gameplay-seal", "10-gameplay-fog")] string shot)
+        {
+            Prepare();
+            int level = shot.Contains("lotus") ? 4 : shot.Contains("seal") ? 8 : 9;
+            double beat = level == 4 ? LotusBeat : level == 8 ? SealBeat : FogBeat;
+            yield return Boot(seed: d =>
+            {
+                for (int i = 0; i < ClearedForBeats; i++) d.levels[i].cleared = true;
+            });
+            yield return Click(app.Menu.LevelsButton);
+            yield return Click(app.LevelSelect.Nodes[level - 1].Button);
+            yield return PlayByTouch(app.Levels[level - 1].BlossomTaps, () => Run.Sim.Time >= beat, "beat " + beat + " of level " + level);
+            yield return Shoot(shot);
+        }
+
+        [UnityTest]
+        public IEnumerator DeathFrame()
+        {
+            Prepare();
+            yield return Boot();
+            yield return Click(app.Menu.LevelsButton);
+            yield return Click(app.LevelSelect.Nodes[0].Button);
+            yield return PlayByTouch(new double[0], () => Run.State == RunState.Dead, "the first death");
+            yield return Advance(() => Run.SecondsDead >= app.Config.timing.fadeSeconds, "the paper fade");
+            Assert.AreEqual(RunState.Dead, Run.State);
+            yield return Shoot("11-death");
+        }
+
+        void Prepare()
+        {
+            Assume.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(GraphicsDeviceType.Null), "screenshots need a graphics device");
+            outDir = Path.Combine(Application.dataPath, "..", ".artifacts", "screens");
+            Directory.CreateDirectory(outDir);
+            rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
         }
 
         public override void TearDown()
