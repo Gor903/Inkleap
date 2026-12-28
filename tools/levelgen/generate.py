@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LEVEL_DIR = os.path.join("Assets", "_Project", "Levels")
 FIXTURE = os.path.join("Assets", "_Project", "Tests", "EditMode", "Fixtures", "parity.json")
 
-BLOSSOMS_PER_LEVEL = 3
+BLOSSOMS_PER_LEVEL = levels.BLOSSOMS_PER_LEVEL
 BLOSSOM_TAP_GRID = 1 / 8      # extra taps stay on the bot's eighth-of-a-beat grid
 BLOSSOM_TAP_REACH = 5.0       # how far before a blossom an extra tap is tried, in beats
 WINDOW_STEP = 1 / 16          # the step levels.windows() probes in
@@ -78,7 +78,7 @@ def choose_rest_blossoms(lv, play):
             continue
         lv.blossom_rest = [i]
         _rebuild(lv)
-        bit = [b[0] for b in levels.world(lv).blossoms].index(8 * i + 4)
+        bit = [b[0] for b in levels.world(lv).blossoms].index(levels.PHRASE_BEATS * i + levels.REST_BLOSSOM_BEAT)
         if extra_options(lv, play, bit):
             reachable.append(i)
     if len(reachable) < need:
@@ -101,8 +101,7 @@ def _with_extras(lv, base):
 
 
 def blossom_taps(lv, play, solution):
-    """A clearing tap list that picks all blossoms: a base list plus at most one eighth-grid tap per blossom.
-    The centred taps are tried first; the solution taps are the fallback where centring costs a pickup."""
+    """A clearing tap list picking all blossoms: a base list plus one eighth-grid tap per blossom, centred taps first."""
     for base in (play, solution):
         taps = _with_extras(lv, list(base))
         if taps is not None:

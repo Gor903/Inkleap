@@ -37,9 +37,6 @@ namespace Inkleap.Core
         }
 
         public void NoteInterstitialShown(double now) => _lastAdAt = now;
-
-        // A rewarded ad the player chose also counts as an ad watched.
-        public void NoteRewardedShown(double now) => _lastAdAt = now;
     }
 
     public static class BannerRules

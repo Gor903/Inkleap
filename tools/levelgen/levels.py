@@ -16,6 +16,10 @@ DT = 1 / 32
 TAP_GRID = 1 / 8    # bot may tap on every eighth of a beat
 BUFFER = 0.25       # a tap this early before landing fires on landing
 BLOSSOM_PICK = 0.5  # levelgen: Pip picks a blossom when its centre is this close
+BLOSSOMS_PER_LEVEL = 3
+PHRASE_BEATS = 8   # every phrase is two bars of four beats
+REST_BLOSSOM_BEAT = 4  # a blossom added to a rest phrase sits mid-phrase
+REST_BLOSSOM_HEIGHT = 1.75
 
 
 @dataclass
@@ -108,17 +112,17 @@ LEVELS = [
 def build(lv):
     x = 0.0
     els = []
-    kept = [i for i, n in enumerate(lv.phrases) if any(e[0] == "blossom" for e in P(n))][:3]   # levelgen: three blossoms per level
+    kept = [i for i, n in enumerate(lv.phrases) if any(e[0] == "blossom" for e in P(n))][:BLOSSOMS_PER_LEVEL]
     for i, name in enumerate(lv.phrases):
         if i in lv.blossom_rest:
-            els.append(("blossom", x + 4, 1.75))
+            els.append(("blossom", x + REST_BLOSSOM_BEAT, REST_BLOSSOM_HEIGHT))
         for e in P(name):
             if e[0] == "blossom" and i not in kept:
                 continue
             if e[0] in ("plank", "stamp"):
                 e = e[:3] + (e[3] + x,)   # their beat times are phrase-relative too
             els.append((e[0], e[1] + x) + tuple(e[2:]))
-        x += 8
+        x += PHRASE_BEATS
     lv.els = els
     lv.length = x
     if not lv.tempo:

@@ -44,15 +44,16 @@ namespace Inkleap.Core
             if (percent > l.bestPercent) l.bestPercent = percent;
         }
 
-        // Blossoms are kept only here, on a clear; a clean clear removes the assisted mark.
+        // Blossoms are kept only here, on a clear; a clean clear removes the assisted mark for good.
         public void RecordClear(int level, int percent, int blossomMask, bool assisted)
         {
             var l = _data.levels[level];
             l.tries++;
+            bool stayedClean = l.cleared && !l.assisted;
             l.cleared = true;
             l.bestPercent = SaveRules.MaxPercent;
             l.blossomMask |= blossomMask & AllBlossomsMask;
-            l.assisted = assisted;
+            l.assisted = !stayedClean && assisted;
         }
 
         static int Count(int mask)

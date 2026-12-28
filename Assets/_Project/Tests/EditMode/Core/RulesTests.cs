@@ -132,6 +132,15 @@ namespace Inkleap.Tests.Core
         }
 
         [Test]
+        public void CleanClearStaysCleanAfterAnAssistedClear()
+        {
+            var p = Fresh();
+            p.RecordClear(0, 100, 0, assisted: false);
+            p.RecordClear(0, 100, 0, assisted: true);
+            Assert.IsFalse(p.IsAssisted(0));
+        }
+
+        [Test]
         public void TotalBlossomsSumsAllLevels()
         {
             var p = Fresh();
@@ -171,22 +180,43 @@ namespace Inkleap.Tests.Core
             Assert.AreEqual(unlocked, TrailCatalog.UnlockedCount(blossoms));
         }
 
-        [Test]
-        public void TrailNeverChangesHitbox()
+        static readonly System.Type[] SimulationTypes =
+            { typeof(Simulation), typeof(World), typeof(PhysicsConfig), typeof(SimSnapshot) };
+
+        static bool MentionsTrail(System.Type t)
         {
-            // The simulation takes no trail input at all, so every id must give the identical run.
-            var level = TestLevels.Load(1);
-            var world = new World(level, PhysicsConfig.Reference());
-            var baseline = Simulation.Run(world, level.PlayTaps);
-            foreach (var trail in TrailCatalog.All)
+            if (t.Name.IndexOf("trail", System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (t.HasElementType && MentionsTrail(t.GetElementType())) return true;
+            foreach (var arg in t.GetGenericArguments()) if (MentionsTrail(arg)) return true;
+            return false;
+        }
+
+        static bool Trailish(string name, System.Type type) =>
+            name.IndexOf("trail", System.StringComparison.OrdinalIgnoreCase) >= 0 || MentionsTrail(type);
+
+        [Test]
+        public void SimulationTypesHaveNoTrailInput()
+        {
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly;
+            var offenders = new System.Collections.Generic.List<string>();
+            foreach (var type in SimulationTypes)
             {
-                var run = Simulation.Run(new World(level, PhysicsConfig.Reference()), level.PlayTaps);
-                Assert.AreEqual(baseline.Alive, run.Alive, trail.Id);
-                Assert.AreEqual(baseline.X, run.X, trail.Id);
-                Assert.AreEqual(baseline.Cause, run.Cause, trail.Id);
-                Assert.AreEqual(baseline.Mask, run.Mask, trail.Id);
-                Assert.AreEqual(baseline.Steps, run.Steps, trail.Id);
+                foreach (var f in type.GetFields(all))
+                    if (Trailish(f.Name, f.FieldType)) offenders.Add($"{type.Name}.{f.Name}");
+                foreach (var p in type.GetProperties(all))
+                    if (Trailish(p.Name, p.PropertyType)) offenders.Add($"{type.Name}.{p.Name}");
+                var calls = new System.Collections.Generic.List<System.Reflection.MethodBase>();
+                calls.AddRange(type.GetConstructors(all));
+                calls.AddRange(type.GetMethods(all));
+                foreach (var m in calls)
+                {
+                    foreach (var arg in m.GetParameters())
+                        if (Trailish(arg.Name, arg.ParameterType)) offenders.Add($"{type.Name}.{m.Name}({arg.Name})");
+                }
             }
+            Assert.IsEmpty(offenders, "trail must never reach the simulation: " + string.Join(", ", offenders));
             Assert.AreEqual(6, TrailCatalog.All.Count);
         }
     }
@@ -218,15 +248,6 @@ namespace Inkleap.Tests.Core
             p.NoteInterstitialShown(400);
             Assert.IsFalse(p.ShouldShow(AdMoment.LeftLevelToMenu, 579.9, false));
             Assert.IsTrue(p.ShouldShow(AdMoment.LeftLevelToMenu, 580, false));
-        }
-
-        [Test]
-        public void RewardedAdCountsAsAnAdWatched()
-        {
-            var p = Make();
-            p.NoteRewardedShown(500);
-            Assert.IsFalse(p.ShouldShow(AdMoment.ResultsClosed, 600, false));
-            Assert.IsTrue(p.ShouldShow(AdMoment.ResultsClosed, 680, false));
         }
 
         [Test]
