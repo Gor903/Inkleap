@@ -15,8 +15,8 @@ namespace Inkleap.Core
     public sealed class SongClock
     {
         readonly SongClockConfig _config;
-        readonly double _realtimeStart;
-        readonly double _dspStart;
+        double _realtimeStart;
+        double _dspStart;
         double _drift;
         double _now = double.NegativeInfinity;
         double _lastDsp;
@@ -28,10 +28,18 @@ namespace Inkleap.Core
         SongClock(SongClockConfig config, double realtimeNow, double dspNow, double leadInSeconds)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
+            Restart(realtimeNow, dspNow, leadInSeconds);
+        }
+
+        // Re-anchors the clock exactly as Begin would, so a run restarts its song without allocating.
+        public void Restart(double realtimeNow, double dspNow, double leadInSeconds)
+        {
             _realtimeStart = realtimeNow + leadInSeconds;
             _dspStart = dspNow + leadInSeconds;
+            _drift = 0;
             _lastDsp = dspNow;
             _lastDspChangeAt = realtimeNow;
+            RealtimeOnly = false;
             _now = realtimeNow - _realtimeStart;
         }
 

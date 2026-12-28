@@ -127,5 +127,19 @@ namespace Inkleap.Tests.Core
             Assert.AreEqual(clock.Now + 0.05, clock.GameSeconds(-50), 1e-9);
             Assert.AreEqual(clock.ToSongSeconds(101.5) - 0.1, clock.GameSeconds(101.5, 100), 1e-9);
         }
+
+        [Test]
+        public void RestartBehavesLikeAFreshBegin()
+        {
+            var reused = Started(0);
+            for (int i = 1; i <= 30; i++) reused.Tick(100.0 + i * Frame, Dsp(100.0 + i * Frame) + 0.2);
+            reused.Restart(103.0, 70.0, 0.5);
+            var fresh = SongClock.Begin(SongClockConfig.Reference(), 103.0, 70.0, 0.5);
+            reused.Tick(103.6, 70.6);
+            fresh.Tick(103.6, 70.6);
+            Assert.AreEqual(fresh.Now, reused.Now, 1e-12);
+            Assert.AreEqual(fresh.ToSongSeconds(104.0), reused.ToSongSeconds(104.0), 1e-12);
+            Assert.AreEqual(fresh.RealtimeOnly, reused.RealtimeOnly);
+        }
     }
 }

@@ -17,6 +17,8 @@ namespace Inkleap.Editor
             {
                 UseNewInputSystemOnly();
                 CheckUrp();
+                GameConfigBuilder.EnsureAsset();
+                SceneBuilder.Build();
                 AssetDatabase.SaveAssets();
                 Debug.Log(OkMarker);
                 EditorApplication.Exit(0);

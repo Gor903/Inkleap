@@ -2,7 +2,8 @@
 # Applies project settings and checks them; idempotent.
 #
 #   tools/bootstrap.sh setup    project settings
-#   tools/bootstrap.sh verify   release preflight (needs live ad IDs in the environment)
+#   tools/bootstrap.sh apply    release settings (orientation, SDK levels, icon, version)
+#   tools/bootstrap.sh verify   release preflight; live ad IDs are checked only by the build
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_unity.sh"
 
@@ -23,8 +24,9 @@ run_step() {
 
 case "$mode" in
   setup) run_step setup "\[Inkleap\] SETUP OK" -nographics -quit -executeMethod Inkleap.Editor.ProjectBootstrap.CISetup ;;
+  apply) run_step apply "Release settings applied" -nographics -quit -executeMethod Inkleap.Editor.ReleaseTool.CIApply ;;
   verify) run_step verify "\[Inkleap\] PREFLIGHT OK" -nographics -quit -executeMethod Inkleap.Editor.ReleaseTool.CIVerify ;;
-  *) echo "usage: $0 [setup|verify]" >&2; exit 2 ;;
+  *) echo "usage: $0 [setup|apply|verify]" >&2; exit 2 ;;
 esac
 status=$?
 

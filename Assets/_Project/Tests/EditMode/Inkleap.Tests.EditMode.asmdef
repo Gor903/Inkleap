@@ -6,6 +6,8 @@
         "Inkleap.Ads",
         "Inkleap.Game",
         "Inkleap.Editor",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",

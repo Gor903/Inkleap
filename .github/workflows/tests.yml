@@ -10,6 +10,10 @@ on:
         description: Include the endurance tests
         type: boolean
         default: false
+      shots:
+        description: Only take pictures of the built screens (no tests)
+        type: boolean
+        default: false
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -43,6 +47,7 @@ jobs:
           restore-keys: library-tests-
 
       - name: Run tests
+        if: ${{ !inputs.shots }}
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
@@ -50,12 +55,33 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           ENDURANCE: ${{ inputs.endurance }}
         run: |
-          exclude='!Endurance;!Device'
-          [ "$ENDURANCE" = "true" ] && exclude='!Device'
+          exclude='!Endurance;!Device;!Screenshots'
+          [ "$ENDURANCE" = "true" ] && exclude='!Device;!Screenshots'
           docker run --rm --shm-size=2g -v "$PWD:/project" -w /project \
             -e CI -e UNITY_LICENSE -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD \
             -e CI_EXCLUDE="$exclude" \
             "$UNITY_IMAGE" tools/ci_unity.sh tests
+
+      - name: Take screenshots
+        if: ${{ inputs.shots }}
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          docker run --rm --shm-size=2g -v "$PWD:/project" -w /project \
+            -e CI -e UNITY_LICENSE -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD \
+            "$UNITY_IMAGE" tools/ci_unity.sh shots
+
+      - name: Keep the screenshots
+        if: ${{ always() && inputs.shots }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens
+          path: .artifacts/screens/*.png
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Keep the results
         if: always()

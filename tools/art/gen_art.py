@@ -261,7 +261,8 @@ for _i in range(3):
 
 @sprite("fog", "World", 512, 640, (0.5, 0.0), border=(160, 120, 160, 120))
 def _(img, k, ox, oy):
-    ink.wash(img, [(150 * k, 40 * k), (362 * k, 40 * k), (362 * k, 600 * k), (150 * k, 600 * k)], WASH_WHITE, 240, 80 * k)
+    # Clear at the sprite's edge and solid inside its 9-slice border, so a wide fog hides what it covers and only its edges are soft.
+    ink.wash(img, [(80 * k, 60 * k), (432 * k, 60 * k), (432 * k, 580 * k), (80 * k, 580 * k)], WASH_WHITE, 240, 24 * k)
 
 
 @sprite("ripple", "World", 384, 96)
@@ -320,9 +321,10 @@ def _(img, k, ox, oy):
     ink.splat(img, 320 * k, 224 * k, 62 * k, seed=3, t=1.0)
 
 
+# White so the run tints it: Pip red at the head fading into the chosen trail's ink.
 @sprite("trail_dot", "Fx", 48, 48)
 def _(img, k, ox, oy):
-    D(img).ellipse([8 * k, 8 * k, 40 * k, 40 * k], fill=RED + (OPAQUE,))
+    D(img).ellipse([8 * k, 8 * k, 40 * k, 40 * k], fill=(OPAQUE, OPAQUE, OPAQUE, OPAQUE))
 
 
 @sprite("trail_dot_grey", "Fx", 48, 48)
