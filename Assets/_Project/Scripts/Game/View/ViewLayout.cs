@@ -59,6 +59,8 @@ namespace Inkleap.Game
         public const float FogBottom = -1.6f;
         // The fog sprite's soft border drawn this much wider, about the concept's 0.6 beat blur either side.
         public const float FogEdgeScale = 2.5f;
+        // That border reaches half alpha this far in, so the rect grows by it to put the half point on scene.py's wash edge.
+        public const float FogSoftEdge = 0.75f;
         // The ripple sprite already holds the three rings, outermost 0.59 beats out, so one part per obstacle grows as a whole.
         public const int RippleRings = 1;
         public const float RippleWidth = 1.5f;

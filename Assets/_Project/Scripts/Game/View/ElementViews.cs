@@ -415,7 +415,8 @@ namespace Inkleap.Game
         public override void Bind(in Element e, int aux)
         {
             float a = (float)e.X + ViewLayout.FogInset, b = (float)(e.X + e.A) - ViewLayout.FogOutset;
-            _fog.Place(a, ViewLayout.FogBottom, b, ViewLayout.FogTop);
+            float soft = ViewLayout.FogSoftEdge;
+            _fog.Place(a - soft, ViewLayout.FogBottom - soft, b + soft, ViewLayout.FogTop + soft);
             _ripples = Level != null ? Math.Min(ObstaclesInside(e, Level, Ctx.Physics.ThornWidth, _rippleX), _rippleX.Length) : 0;
             for (int i = 0; i < _rings.Length; i++) _rings[i].Show(i < _ripples * ViewLayout.RippleRings);
         }

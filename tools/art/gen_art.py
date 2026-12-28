@@ -261,8 +261,8 @@ for _i in range(3):
 
 @sprite("fog", "World", 512, 640, (0.5, 0.0), border=(160, 120, 160, 120))
 def _(img, k, ox, oy):
-    # Solid inside the 9-slice border, so a wide fog hides what it covers and only its edges are soft.
-    ink.wash(img, [(40 * k, 40 * k), (472 * k, 40 * k), (472 * k, 600 * k), (40 * k, 600 * k)], WASH_WHITE, 240, 36 * k)
+    # Clear at the sprite's edge and solid inside its 9-slice border, so a wide fog hides what it covers and only its edges are soft.
+    ink.wash(img, [(80 * k, 60 * k), (432 * k, 60 * k), (432 * k, 580 * k), (80 * k, 580 * k)], WASH_WHITE, 240, 24 * k)
 
 
 @sprite("ripple", "World", 384, 96)
