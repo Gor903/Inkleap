@@ -165,7 +165,7 @@ namespace Inkleap.Editor
             public const float ButtonOffset = 110f;
             public static readonly Vector2 Value = new Vector2(150, 44);
             public const int ValueSize = 24;
-            public const int SignSize = 36;
+            public const int SignSize = 40;
         }
     }
 }

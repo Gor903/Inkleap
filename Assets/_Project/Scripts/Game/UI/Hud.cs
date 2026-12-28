@@ -14,6 +14,7 @@ namespace Inkleap.Game
         [SerializeField] Text tryLabel;
         [SerializeField] Text tryBanner;
         [SerializeField] Text caption;
+        [SerializeField] GameObject captionBox;
         [SerializeField] Image[] blossoms;
         [SerializeField] ContinueOfferScreen continueOffer;
         [SerializeField] UiArt art;
@@ -63,7 +64,7 @@ namespace Inkleap.Game
                 tryBanner.text = tryLabel.text;
             }
             if (tryBanner.gameObject.activeSelf != bannerOn) tryBanner.gameObject.SetActive(bannerOn);
-            if (caption.gameObject.activeSelf != captionOn) caption.gameObject.SetActive(captionOn);
+            if (captionBox.activeSelf != captionOn) captionBox.SetActive(captionOn);
         }
     }
 }

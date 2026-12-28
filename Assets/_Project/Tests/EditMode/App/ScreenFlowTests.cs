@@ -1,6 +1,7 @@
 using Inkleap.Core;
 using Inkleap.Game;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Inkleap.Tests.App
 {
@@ -161,6 +162,27 @@ namespace Inkleap.Tests.App
             Assert.AreEqual(Strings.Percent(percent), app.Hud.PercentLabel.text);
             Assert.AreEqual(percent / 100f, app.Hud.Fill.fillAmount, 0.02f);
             Assert.AreEqual(0.4f, app.Hud.BestMarker.anchorMin.x, 0.001f);
+        }
+
+        [Test]
+        public void Caption_ShowsWithItsCardAtTheStartOnly_AndTheTryBannerAfterARestart()
+        {
+            Boot();
+            app.OpenLevel(0);
+            GameObject card = app.Hud.Caption.transform.parent.gameObject;
+            Assert.IsTrue(card.activeSelf);
+            Assert.AreEqual(Strings.LevelCaption(1, app.Levels[0].Adds), app.Hud.Caption.text);
+            Assert.IsFalse(app.Hud.TryBanner.gameObject.activeSelf);
+            RunFor(app.Config.ui.captionSeconds + 0.1);
+            Assert.IsFalse(card.activeSelf, "the caption card goes with its text");
+
+            RunUntil(() => Run.Try == 2, "the restart");
+            Step();
+            Assert.IsTrue(app.Hud.TryBanner.gameObject.activeSelf);
+            Assert.AreEqual(Strings.Try(2), app.Hud.TryBanner.text);
+            Assert.IsFalse(card.activeSelf);
+            RunFor(app.Config.ui.tryBannerSeconds + 0.1);
+            Assert.IsFalse(app.Hud.TryBanner.gameObject.activeSelf);
         }
 
         [Test]

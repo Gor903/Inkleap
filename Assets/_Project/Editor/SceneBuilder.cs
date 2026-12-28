@@ -412,8 +412,8 @@ namespace Inkleap.Editor
         {
             RectTransform rect = Place("Stepper", parent, box);
             var size = L.Stepper.Button;
-            Button minus = Stroke(Local("Minus", rect, new Box(-L.Stepper.ButtonOffset, 0, size.x, size.y)), "-", L.Stepper.SignSize);
-            Button plus = Stroke(Local("Plus", rect, new Box(L.Stepper.ButtonOffset, 0, size.x, size.y)), "+", L.Stepper.SignSize);
+            Button minus = Stroke(Local("Minus", rect, new Box(-L.Stepper.ButtonOffset, 0, size.x, size.y)), "-", L.Stepper.SignSize, _fonts.SansBold);
+            Button plus = Stroke(Local("Plus", rect, new Box(L.Stepper.ButtonOffset, 0, size.x, size.y)), "+", L.Stepper.SignSize, _fonts.SansBold);
             var value = Label("Value", Local("Value", rect, new Box(0, 0, L.Stepper.Value.x, L.Stepper.Value.y)), _fonts.SansBold, L.Stepper.ValueSize, Palette.Ink, "");
             var stepper = rect.gameObject.AddComponent<Stepper>();
             Set(stepper, "minus", minus);
@@ -466,6 +466,7 @@ namespace Inkleap.Editor
             Set(hud, "tryLabel", tryLabel);
             Set(hud, "tryBanner", banner);
             Set(hud, "caption", caption);
+            Set(hud, "captionBox", captionBox.gameObject);
             SetArray(hud, "blossoms", blossoms);
             Set(hud, "continueOffer", offer);
             SetArt(hud);
@@ -552,16 +553,16 @@ namespace Inkleap.Editor
         static Button Stroke(string name, Transform parent, Box box, string text, int size) =>
             Stroke(Place(name, parent, box), text, size);
 
-        static Button Stroke(RectTransform rect, string text, int size)
+        static Button Stroke(RectTransform rect, string text, int size, Font font = null)
         {
-            Button button = TextButton(rect, null, size, Palette.Ink, text);
+            Button button = TextButton(rect, null, size, Palette.Ink, text, font);
             Vector2 s = rect.sizeDelta;
             RectTransform under = Local("Underline", rect, new Box(0, s.y / 2f, s.x * L.UnderlineWidth, L.UnderlineHeight));
             Decor(under, "btn_stroke", false);
             return button;
         }
 
-        static Button TextButton(RectTransform rect, string spriteKey, int size, Color color, string text)
+        static Button TextButton(RectTransform rect, string spriteKey, int size, Color color, string text, Font font = null)
         {
             var image = rect.gameObject.AddComponent<Image>();
             if (spriteKey != null)
@@ -575,7 +576,7 @@ namespace Inkleap.Editor
             }
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            Label("Label", Stretch("Label", rect), _fonts.Display, size, color, text);
+            Label("Label", Stretch("Label", rect), font ? font : _fonts.Display, size, color, text);
             return button;
         }
 

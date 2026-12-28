@@ -84,6 +84,8 @@ namespace Inkleap.Tests.PlayMode
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 1f;
+            // On the camera the canvas sorts against the run's sprites, so it is put last as the overlay is.
+            canvas.sortingOrder = short.MaxValue;
             cam.targetTexture = rt;
             yield return null;
             yield return null;
