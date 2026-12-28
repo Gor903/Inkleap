@@ -81,15 +81,31 @@ def x_stroke(d, k, w, y, thick, seed, ox, color=INK, alpha=OPAQUE, amp=5, step=8
             d.ellipse([x + dx * step * k - sr, yy + dy * r - sr, x + dx * step * k + sr, yy + dy * r + sr], fill=color + (alpha,))
 
 
+def x_brush(d, k, w, y, thick, seed, ox, amp, step, color=INK, alpha=OPAQUE):
+    """Concept ink.brush_line over ink.jag on a period-w grid: wavy points joined by straight runs of dense dabs, so the stroke repeats with no seam."""
+    rnd = random.Random(seed)
+    n = max(1, round(w / step))
+    vals = [rnd.uniform(-amp, amp) for _ in range(n)]
+    dab = max(1.0, thick * 0.06)
+    for i in range(int(w / dab)):
+        x = i * dab
+        f = x / w * n
+        j = int(f)
+        yy = y + vals[j % n] + (vals[(j + 1) % n] - vals[j % n]) * (f - j)
+        r = thick / 2 * (1 + 0.03 * math.sin(2 * math.pi * 3 * x / w))
+        d.ellipse([(x + ox - r) * k, (yy - r) * k, (x + ox + r) * k, (yy + r) * k], fill=color + (alpha,))
+
+
 def wrap_lines(d, k, lines, ox, oy, color, width):
     for x0, y0, x1, y1 in lines:
         d.line([((x0 + ox) * k, (y0 + oy) * k), ((x1 + ox) * k, (y1 + oy) * k)], fill=color, width=max(1, int(width * k)))
 
 
 # ---------------------------------------------------------------- world: ground
+# Concept scene.py: a 0.2 beat brush through points 0.3 beat apart that wander 0.02 beat.
 @sprite("ground_stroke", "World", 4 * BEAT, 96, tile="x")
 def _(img, k, ox, oy):
-    x_stroke(D(img), k, 4 * BEAT, 40, 52, 1, ox, flecks=2)
+    x_brush(D(img), k, 4 * BEAT, 40, 0.2 * BEAT, 1, ox, amp=0.02 * BEAT, step=0.3 * BEAT)
 
 
 @sprite("ground_fill", "World", 256, 256, (0.5, 1.0), tile="xy", solid=mix(PAPER, INK3, 0.18))
@@ -397,6 +413,18 @@ def _(img, k, ox, oy):
         img.paste(big.crop((2048, 0, 4096, 256)), (0, 0))
 
 
+# Concept mockups.py menu(): the gameplay hills washed over the whole page, cropped to the rows they cover; UiLayout.Menu places it there.
+MENU_W, MENU_H, MENU_HORIZON = 1560, 720, 0.78
+MENU_HILLS_TOP, MENU_HILLS_BOTTOM = 224, 584
+
+
+@sprite("menu_hills", "Bg", MENU_W, MENU_HILLS_BOTTOM - MENU_HILLS_TOP)
+def _(img, k, ox, oy):
+    page = Image.new("RGB", (MENU_W * k, MENU_H * k), img.getpixel((0, 0)))
+    ink.mountains(page, MENU_H * k * MENU_HORIZON, seed=5)
+    img.paste(page.crop((0, MENU_HILLS_TOP * k, MENU_W * k, MENU_HILLS_BOTTOM * k)), (0, 0))
+
+
 # ---------------------------------------------------------------- UI
 @sprite("btn_stroke", "Ui", 512, 48, border=(24, 0, 24, 0))
 def _(img, k, ox, oy):
@@ -458,10 +486,11 @@ def stroke(img, k, pts, width, color=INK, **kw):
     ink.brush_line(D(img), [(x * k, y * k) for x, y in pts], width * k, color, OPAQUE, taper=False, **kw)
 
 
+# Concept draw_hud: two tapered 9 x 30 px strokes 16 px apart, drawn here at the 96 / 72 the HUD scales the icon by.
 @sprite("icon_pause", "Ui", 96, 96)
 def _(img, k, ox, oy):
-    stroke(img, k, [(32, 18), (32, 78)], 16)
-    stroke(img, k, [(64, 18), (64, 78)], 16)
+    for i, x in enumerate((37.33, 58.67)):
+        ink.brush_line(D(img), [(x * k, 28 * k), (x * k, 68 * k)], 12 * k, INK, OPAQUE, seed=int(i * 16))
 
 
 @sprite("icon_back", "Ui", 96, 96)
@@ -562,7 +591,7 @@ SHEETS = {
     "sheet-2-pip-fx": ["pip", "pip_blink", "droplet", "splat", "trail_dot", "trail_dot_grey", "seal_clear", "enso_gate", "enso_moon"],
     "sheet-3-ui": ["btn_stroke", "btn_red", "btn_grey", "progress_bg", "progress_fill", "best_marker", "node", "node_locked", "path", "card",
                    "icon_pause", "icon_back", "icon_lock", "icon_check", "icon_restart", "icon_home", "icon_sound", "icon_music", "icon_vibrate", "icon_ads", "icon_app"],
-    "sheet-4-backgrounds": ["paper", "vignette", "mountains_far", "mountains_mid", "mountains_near", "mist"],
+    "sheet-4-backgrounds": ["paper", "vignette", "mountains_far", "mountains_mid", "mountains_near", "mist", "menu_hills"],
 }
 
 

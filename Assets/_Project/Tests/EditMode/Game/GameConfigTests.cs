@@ -91,7 +91,8 @@ namespace Inkleap.Tests.Game
             Assert.AreEqual(22, v.burstCount);
             Assert.AreEqual(0.15f, v.shakeSeconds, 1e-6f);
             Assert.AreEqual(0.25f, v.shakeAmount, 1e-6f);
-            Assert.AreEqual(24, v.trailLength);
+            Assert.AreEqual(19, v.trailLength);
+            Assert.AreEqual(1f / 32, v.trailSpacing, 1e-6f);
             Assert.AreEqual(0.5f, v.plankSeconds, 1e-6f);
             Assert.AreEqual(0.8f, v.plankFall, 1e-6f);
             Assert.AreEqual(2.6f, v.stampHeight, 1e-6f);

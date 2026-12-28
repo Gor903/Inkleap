@@ -69,7 +69,7 @@ MonoBehaviour:
     burstCount: 22
     shakeSeconds: 0.15
     shakeAmount: 0.25
-    trailLength: 24
+    trailLength: 19
     plankSeconds: 0.5
     plankFall: 0.8
     stampHeight: 2.6
@@ -94,7 +94,7 @@ MonoBehaviour:
     rippleRate: 1
     rippleGrow: 0.12
     blinkHoldSeconds: 0.12
-    trailSpacing: 0.125
+    trailSpacing: 0.03125
     dropletSeconds: 0.45
     flickSpeed: 2.5
     burstSpeed: 4

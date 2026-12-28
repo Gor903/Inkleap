@@ -1,6 +1,7 @@
 using Inkleap.Core;
 using Inkleap.Game;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Inkleap.Tests.App
 {
@@ -64,6 +65,29 @@ namespace Inkleap.Tests.App
             Click(app.Trails.BackButton);
             app.OpenLevel(0);
             Assert.AreEqual(Palette.TrailTint(1), app.Rig.Trail.Tint);
+        }
+
+        [Test]
+        public void MenuTrail_InksPipsLeapInTheChosenTrail_RedAtTheHead()
+        {
+            Seed(d => { d.levels[0].cleared = true; d.levels[0].blossomMask = 7; d.levels[1].cleared = true; d.levels[1].blossomMask = 3; });
+            Boot();
+            Assert.Greater(app.Menu.TrailDots.Length, 0);
+            AssertMenuTrail(Palette.TrailTint(0));
+
+            Click(app.Menu.TrailsButton);
+            Click(app.Trails.Cards[1].Button);
+            Click(app.Trails.BackButton);
+            AssertMenuTrail(Palette.TrailTint(1));
+        }
+
+        void AssertMenuTrail(Color tint)
+        {
+            var dots = app.Menu.TrailDots;
+            var ages = app.Menu.TrailAges;
+            Assert.AreEqual(dots.Length, ages.Length);
+            for (int i = 0; i < dots.Length; i++)
+                Assert.AreEqual(ViewMath.TrailColour(tint, ages[i]), dots[i].color, "dot " + i);
         }
 
         static int CountOn(ResultsScreen results)

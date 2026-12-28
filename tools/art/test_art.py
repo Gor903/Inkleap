@@ -24,7 +24,7 @@ ground_stroke ground_fill ground_ticks gap_wash gap_edge_l gap_edge_r stone_tile
 thorn_0 thorn_1 thorn_2 thorn_down_0 thorn_down_1 lotus plank_solid plank_hollow plank_crack
 stamp_body stamp_rope stamp_shadow kite gust_0 gust_1 gust_2 fog ripple enso_gate blossom blossom_empty
 pip pip_blink droplet splat trail_dot trail_dot_grey seal_clear ring_land
-paper vignette enso_moon mountains_far mountains_mid mountains_near mist
+paper vignette enso_moon mountains_far mountains_mid mountains_near mist menu_hills
 btn_stroke btn_red btn_grey progress_bg progress_fill best_marker node node_locked path card
 icon_pause icon_back icon_lock icon_check icon_restart icon_home icon_sound icon_music icon_vibrate icon_ads icon_app
 """.split()
@@ -177,6 +177,44 @@ class Scale(unittest.TestCase):
         self.assertNotEqual(b.tobytes(), c.tobytes())
         for img in (a, b, c):
             self.assertTrue(any(0 < p[3] < 255 for p in img.getdata()))
+
+
+    def test_ground_stroke_is_a_smooth_brush_a_fifth_of_a_beat_thick(self):
+        img = load("ground_stroke").getchannel("A")
+        w, h = img.size
+        cols = [[y for y in range(h) if img.getpixel((x, y)) > 128] for x in range(w)]
+        thick = sum(len(c) for c in cols) / w
+        self.assertTrue(0.17 * BEAT < thick < 0.23 * BEAT, thick)
+        for edge in ([c[0] for c in cols], [c[-1] for c in cols]):
+            self.assertLessEqual(max(abs(edge[x] - edge[x - 1]) for x in range(1, w)), 2, "no bristles on either edge")
+            self.assertLess(max(edge) - min(edge), 0.06 * BEAT, "gentle waviness, as jag amp 0.02 beat")
+        # The concept joins a point every 0.3 beat with straight runs, so each edge turns only a few times a beat; ink above and below the centre line is its sub-pixel height.
+        mid = 40
+        for half in (range(0, mid), range(mid, h)):
+            ink_in = [sum(img.getpixel((x, y)) for y in half) / 255 for x in range(0, w, 8)]
+            turns = sum(1 for i in range(2, len(ink_in))
+                        if (ink_in[i] - ink_in[i - 1]) * (ink_in[i - 1] - ink_in[i - 2]) < 0 and abs(ink_in[i] - ink_in[i - 1]) > 0.3)
+            self.assertLess(turns, 4 * 4, turns)
+
+    def test_pause_is_two_slim_tapered_strokes_of_the_concept_size(self):
+        img = load("icon_pause").getchannel("A")
+        # Drawn at 72 of its 96 px in the HUD, so the concept's 9 x 30 px strokes are 12 x 40 here.
+        row = [x for x in range(img.width) if img.getpixel((x, img.height // 2)) > 128]
+        runs = [r for r in "".join("#" if x in row else "." for x in range(img.width)).split(".") if r]
+        self.assertEqual(2, len(runs))
+        for r in runs:
+            self.assertTrue(9 <= len(r) <= 14, len(r))
+        col = [y for y in range(img.height) if img.getpixel((row[0] + 2, y)) > 128]
+        self.assertTrue(34 <= len(col) <= 44, len(col))
+
+    def test_menu_hills_are_the_concepts_layered_translucent_wash(self):
+        img = load("menu_hills")
+        self.assertEqual(1560, img.width)
+        alpha = img.getchannel("A")
+        self.assertTrue(any(0 < a < 255 for a in alpha.getdata()))
+        top = [alpha.getpixel((x, 4)) for x in range(0, 1560, 20)]
+        self.assertLess(max(top), 8, "clear above the far ridge")
+        self.assertGreater(alpha.getpixel((780, img.height - 4)), 100, "solid wash down at the ground")
 
 
 class Overlays(unittest.TestCase):

@@ -21,6 +21,9 @@ namespace Inkleap.Tests.PlayMode
         const double SealBeat = 10.45;
         const double FogBeat = 25.3;
         const int ClearedForBeats = 8;
+        // The best try and try count each concept mockup shows (mockups.py), so its bar's best mark has a counterpart; the level itself stays uncleared.
+        static readonly int[] ConceptBest = { 0, 0, 0, 62, 0, 0, 0, 35, 20, 0 };
+        static readonly int[] ConceptTries = { 0, 0, 0, 6, 0, 0, 0, 11, 3, 0 };
         // Storyboard frame 7: the enso gate stands about this far ahead of Pip.
         const double GateLead = 1.2;
 
@@ -81,7 +84,9 @@ namespace Inkleap.Tests.PlayMode
             double beat = level == 4 ? LotusBeat : level == 8 ? SealBeat : level == 9 ? FogBeat : 0;
             yield return Boot(seed: d =>
             {
-                for (int i = 0; i < ClearedForBeats; i++) d.levels[i].cleared = true;
+                for (int i = 0; i < ClearedForBeats; i++) d.levels[i].cleared = i < level - 1 || level == 1;
+                d.levels[level - 1].bestPercent = ConceptBest[level - 1];
+                d.levels[level - 1].tries = ConceptTries[level - 1];
             });
             yield return Click(app.Menu.LevelsButton);
             yield return Click(app.LevelSelect.Nodes[level - 1].Button);

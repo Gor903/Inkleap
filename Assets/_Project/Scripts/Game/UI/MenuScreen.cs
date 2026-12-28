@@ -15,6 +15,8 @@ namespace Inkleap.Game
         [SerializeField] Button settingsButton;
         [SerializeField] Text blossomTotal;
         [SerializeField] StoreButton removeAds;
+        [SerializeField] Image[] trailDots;
+        [SerializeField] float[] trailAges;
 
         public event Action PlayPressed;
         public event Action LevelsPressed;
@@ -30,6 +32,8 @@ namespace Inkleap.Game
         public Button SettingsButton => settingsButton;
         public Text BlossomTotal => blossomTotal;
         public StoreButton RemoveAds => removeAds;
+        public Image[] TrailDots => trailDots;
+        public float[] TrailAges => trailAges;
 
         public void Init()
         {
@@ -44,6 +48,12 @@ namespace Inkleap.Game
         {
             playLabel.text = play;
             blossomTotal.text = total;
+        }
+
+        // Pip's leap on the menu is inked like the run's trail, so a newly chosen trail shows here too.
+        public void TintTrail(Color tint)
+        {
+            for (int i = 0; i < trailDots.Length; i++) trailDots[i].color = ViewMath.TrailColour(tint, trailAges[i]);
         }
     }
 }

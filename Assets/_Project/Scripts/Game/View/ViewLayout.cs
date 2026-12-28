@@ -78,8 +78,15 @@ namespace Inkleap.Game
         public const float PipSize = 0.525f;
         public const float PipBand = 0.75f;
         public const float TrailLift = 0.27f;
-        public const float TrailDotSize = 0.29f;
-        public const float TrailShrink = 0.6f;
+        // Concept draw_pip: the trail's radius is Pip's 0.2625 beats times 1.1; each sample is five small bristle dots across it.
+        public const float TrailRadius = 0.289f;
+        public const float TrailRadiusTail = 0.25f;
+        public const float TrailRadiusGrowth = 0.6f;
+        public const float TrailBristleSize = 0.32f;
+        public const float TrailKeepTail = 0.35f;
+        public static readonly float[] TrailBristles = { -0.55f, -0.25f, 0f, 0.25f, 0.55f };
+        // The trail_dot circle fills this share of its sprite, so a dot is sized by its sprite band.
+        public const float TrailDotFill = 32f / 48f;
         public const float TrailHeadAlpha = 230f / 255f;
         public const float TrailTailAlpha = 60f / 255f;
         public const float TrailRedCurve = 1.5f;
