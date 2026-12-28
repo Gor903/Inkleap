@@ -47,7 +47,6 @@ namespace Inkleap.Core
         static readonly string[] Percents = BuildPercents();
         static readonly string[] Tries = new string[CachedTries + 1];
 
-        // Cached so the HUD can relabel every frame without garbage; filled the first time each try is reached.
         public static string RemoveAdsLabel(string price) => RemoveAds + "  " + (string.IsNullOrEmpty(price) ? RemoveAdsPrice : price);
         // Cached so the HUD can relabel every frame without garbage; filled the first time each try is reached.
         public static string Try(int n)

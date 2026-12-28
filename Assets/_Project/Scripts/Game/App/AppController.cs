@@ -98,7 +98,7 @@ namespace Inkleap.Game
             _clock = ClockOverride ?? new UnityAudioClock();
             _hapticsDriver = HapticsDriverOverride ?? new AndroidHapticsDriver();
             _haptics = new Haptics(() => Save.Data.haptics, _hapticsDriver);
-            PickStores();
+            PickServices();
             _pacing = new InterstitialPacing(config.adPacing);
             _sessionStart = _clock.RealtimeNow;
 
@@ -116,7 +116,7 @@ namespace Inkleap.Game
         }
 
         // The one place that knows the platform; everything else talks to the interfaces.
-        void PickStores()
+        void PickServices()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             Ads = AdServiceOverride ?? new AdMobAdService();
