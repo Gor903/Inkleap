@@ -64,6 +64,7 @@ namespace Inkleap.Game
         public const float PipSize = 0.525f;
         public const float TrailLift = 0.27f;
         public const float TrailDotSize = 0.29f;
+        public const float TrailShrink = 0.6f;
         public const float DropletSize = 0.08f;
         public const float SplatSize = 0.65f;
         public const float LandRippleSize = 0.6f;
